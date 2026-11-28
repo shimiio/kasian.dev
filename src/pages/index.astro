@@ -12,9 +12,54 @@ const timelineNotes = await getCollection("timeline");
 <BaseLayout boot="home">
   <div class="flex flex-col gap-18">
     <section class="flex flex-col gap-6">
-      <h1 data-boot-text="char" class="font-pixel text-[clamp(40px,9vw,60px)] leading-none font-bold">
-        Pavlo<br />Kasian<span class="cursor text-accent" aria-hidden="true"></span>
-      </h1>
+      <!-- The font size sits on the wrapper so the hat, sized in em, shares the
+           name's pixel grid. The hat sits outside the h1: boot.ts rewrites the
+           h1 while typing it. -->
+      <div class="relative text-[clamp(40px,9vw,60px)]">
+        <h1 data-boot-text="char" class="font-pixel leading-none font-bold">
+          Pavlo<br />Kasian<span class="cursor text-accent" aria-hidden="true"></span>
+        </h1>
+        <img src="/sprites/hat.png" alt="" class="hat pixelated" title="yes, I actually own this hat" hidden data-hat />
+        <script is:inline>
+          // New Year's hat: 1 Dec – 14 Jan (Old New Year). ?hat shows it any
+          // day, ?hat=0 hides it. Easter egg: a click knocks it off, and it
+          // stays off until the browser session ends.
+          (() => {
+            const hat = document.querySelector("[data-hat]");
+            const now = new Date();
+            const season = now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 14);
+            const force = new URLSearchParams(location.search).get("hat");
+            const knocked = sessionStorage.getItem("hat-off") === "1";
+            if (force === null ? season && !knocked : force !== "0") hat.hidden = false;
+
+            hat.addEventListener(
+              "click",
+              () => {
+                sessionStorage.setItem("hat-off", "1");
+                if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                  hat.hidden = true;
+                  return;
+                }
+                // Flicked up and to the left, then it tumbles down off the screen.
+                const fall = innerHeight - hat.getBoundingClientRect().top + 60;
+                const start = getComputedStyle(hat).translate; // lifted by :hover
+                hat.classList.add("hat-falling");
+                hat
+                  .animate(
+                    [
+                      { translate: start === "none" ? "0 0" : start, rotate: "0deg", easing: "cubic-bezier(0.2, 0.6, 0.4, 1)" },
+                      { translate: "-0.35em -0.45em", rotate: "-35deg", offset: 0.22, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)" },
+                      { translate: `-1.1em ${fall}px`, rotate: "-250deg" },
+                    ],
+                    { duration: 1100, fill: "forwards" },
+                  )
+                  .finished.then(() => (hat.hidden = true));
+              },
+              { once: true },
+            );
+          })();
+        </script>
+      </div>
       <p data-boot-text="word" class="max-w-160 text-fg-soft">
         I'm a developer who likes connecting things: code, hardware, protocols, whatever's on my
         desk.

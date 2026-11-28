@@ -483,6 +483,51 @@ html[data-zoomed] .glass {
   content: "— ";
 }
 
+/* ── New Year's hat on the P of the name (index.astro) ─────────────────────
+   Drawn already tilted (16×18), on a finer grid than the font: 1 sprite
+   pixel ≈ a quarter of a font pixel. It sits across the P's top-left corner.
+   --hat-px sets the size, --hat-x / --hat-y the position. */
+.hat {
+  --hat-px: 0.0328125em;
+  --hat-x: -0.18em;
+  --hat-y: 0em;
+  position: absolute;
+  left: var(--hat-x);
+  top: var(--hat-y);
+  width: calc(16 * var(--hat-px));
+  height: auto;
+  transition: translate 0.12s steps(1);
+  cursor: var(--cursor-hand, pointer); /* a click knocks it off (index.astro) */
+}
+
+.hat:hover {
+  translate: 0 -0.125em; /* tips the hat: up by one pixel */
+}
+
+.hat.hat-falling {
+  pointer-events: none;
+}
+
+/* During the boot animation it drops onto the P once the name is typed. */
+.booting .hat {
+  display: none;
+}
+
+.booting.boot-named .hat {
+  display: block;
+  animation: hat-drop 0.4s cubic-bezier(0.5, 0, 0.75, 0);
+}
+
+@keyframes hat-drop {
+  from {
+    translate: 0 -1em;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
 /* ── Home boot animation (src/scripts/boot.ts) ─────────────────────────────
    html.booting is set before the first paint and removed when the animation
    ends or is skipped. Hidden parts keep their space (visibility, not

@@ -123,6 +123,9 @@ const run = () => {
     t += units.length * step + T.pause;
     if (mode === "char") introEnd = t; // sections start loading once the name is in
   }
+  // The New Year's hat (if shown) drops onto the name once it is typed.
+  at(introEnd - T.pause, () => root.classList.add("boot-named"));
+  restore.push(() => root.classList.remove("boot-named"));
   if (cursor) {
     const c = cursor;
     c.classList.add("cursor-solid");

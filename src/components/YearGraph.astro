@@ -31,12 +31,20 @@ const notesFor = (row: GraphRow) =>
   });
 const { rows, lanes } = graphRows(projects);
 
-const label = (row: GraphRow, i: number) => {
+const label = (row: GraphRow) => {
   const a = monthName(row.from);
-  const name = row.gap && row.from !== row.to ? `${a}–${monthName(row.to)}` : a;
+  return row.gap && row.from !== row.to ? `${a}–${monthName(row.to)}` : a;
+};
+// A year opens with its own row above its newest month, like a tag in git log.
+// A project that runs across New Year keeps its line through it.
+const yearHeader = (row: GraphRow, i: number) => {
   const prev = rows[i - 1];
-  const showYear = i === 0 || (prev && monthYear(prev.from) !== monthYear(row.to));
-  return { name, year: showYear ? String(monthYear(row.to)) : "" };
+  if (prev && monthYear(prev.from) === monthYear(row.to)) return null;
+  const through = row.lanes.map((l, x) => {
+    const above = prev?.lanes[x];
+    return l.span && l.up && above?.span === l.span ? projectAccent(l.span.project) : null;
+  });
+  return { year: monthYear(row.to), through };
 };
 const lastRow = rows.length - 1;
 ---
@@ -75,13 +83,23 @@ const lastRow = rows.length - 1;
   }
   {
     rows.map((row, i) => {
-      const { name, year } = label(row, i);
+      const name = label(row);
+      const header = yearHeader(row, i);
       return (
+        <>
+        {header && (
+          <li data-boot-item class="yg-row yg-yearrow">
+            <span class="yg-month yg-year">{header.year}</span>
+            <span class="yg-lanes" aria-hidden="true">
+              <i class="yg-rule" style="left: 0; right: 0" />
+              <i class="yg-spine" style="top: 0; bottom: 0" />
+              {header.through.map((c, x) => c && <i class="yg-seg" style={`--x: ${x}; top: 0; bottom: 0; background: ${c}`} />)}
+            </span>
+            <span class="yg-body" aria-hidden="true"><i class="yg-rule" /></span>
+          </li>
+        )}
         <li data-boot-item class:list={["yg-row", row.gap && "yg-gap"]}>
-          <span class="yg-month">
-            {name}
-            {year && <span class="yg-year">{year}</span>}
-          </span>
+          <span class="yg-month">{name}</span>
           <span class="yg-lanes" aria-hidden="true">
             {/* The year itself: a faint dotted line under every lane 0. */}
             <i class="yg-spine" style={i === lastRow ? "top: 0; height: var(--node-y)" : "top: 0; bottom: 0"} />
@@ -142,6 +160,7 @@ const lastRow = rows.length - 1;
             })}
           </div>
         </li>
+        </>
       );
     })
   }
@@ -153,6 +172,7 @@ const lastRow = rows.length - 1;
     --node-y: 26px; /* level with the first line of an entry */
     --line: 4px;
     --node: 12px;
+    --col-gap: 0.75rem;
     display: flex;
     flex-direction: column;
   }
@@ -160,7 +180,7 @@ const lastRow = rows.length - 1;
   .yg-row {
     display: grid;
     grid-template-columns: 4.5rem calc(var(--lanes) * var(--lane-w)) minmax(0, 1fr);
-    column-gap: 0.75rem;
+    column-gap: var(--col-gap);
     min-height: 2.5rem;
   }
 
@@ -174,9 +194,38 @@ const lastRow = rows.length - 1;
     flex-direction: column;
   }
 
+  /* A year's own row, above its newest month: the year and a dashed rule
+     across the graph, like a tag in git log. Lines run straight through. */
+  .yg-yearrow {
+    --year-y: 50%;
+    min-height: 2.25rem;
+  }
+
   .yg-year {
-    font-size: 11px;
-    color: var(--color-faint);
+    padding-top: 0;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-fg-soft);
+  }
+
+  .yg-yearrow .yg-body {
+    position: relative;
+    padding: 0;
+  }
+
+  .yg-rule {
+    position: absolute;
+    display: block;
+    top: calc(var(--year-y) - 1px);
+    height: 2px;
+    background: repeating-linear-gradient(to right, var(--color-faint) 0 4px, transparent 4px 10px);
+    opacity: 0.6;
+  }
+
+  .yg-body > .yg-rule {
+    left: calc(-1 * var(--col-gap));
+    right: 0;
   }
 
   .yg-gap .yg-month {
@@ -339,7 +388,7 @@ const lastRow = rows.length - 1;
   @media (max-width: 40rem) {
     .yg-row {
       grid-template-columns: 2.25rem calc(var(--lanes) * var(--lane-w)) minmax(0, 1fr);
-      column-gap: 0.5rem;
+      --col-gap: 0.5rem;
     }
     .yg-entry {
       grid-template-columns: 24px minmax(0, 1fr);

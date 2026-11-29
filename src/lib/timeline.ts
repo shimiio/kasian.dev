@@ -58,7 +58,8 @@ export interface GraphRow {
   starts: Span[];
 }
 
-/** Rows newest first; months where nothing ran fold into one quiet row. */
+/** Rows newest first; months where nothing ran fold into one quiet row
+ *  (per year). */
 export function graphRows(projects: Project[]): { rows: GraphRow[]; lanes: number } {
   const { spans: list, first, last, lanes } = spans(projects);
   const rows: GraphRow[] = [];
@@ -66,7 +67,8 @@ export function graphRows(projects: Project[]): { rows: GraphRow[]; lanes: numbe
     const active = list.filter((s) => s.start <= m && m <= s.end);
     if (active.length === 0) {
       const prev = rows.at(-1);
-      if (prev?.gap) prev.from = m;
+      // A quiet run stops at New Year, so each year gets its own row.
+      if (prev?.gap && monthYear(prev.from) === monthYear(m)) prev.from = m;
       else rows.push({ from: m, to: m, gap: true, lanes: [], ends: [], starts: [] });
       continue;
     }

@@ -1,0 +1,40 @@
+---
+title: weather
+tagline: A weather app built as a portfolio piece, back when I planned to freelance.
+blurb: One of my first React apps, made to show to clients. The background follows the weather and the time of day.
+category: study
+status: live
+stack: [React, TypeScript, Tailwind CSS, ASP.NET Core]
+builtWith: by hand, refreshed with Claude Code
+started: 2026-01
+finished: 2026-02
+sprite: /sprites/weather.png
+accent: "#ffd25a" # the sun from the sprite; the cloud is already the site's off-white
+links:
+  github: https://github.com/shimiio/weather-app
+  live: https://weather.kasian.dev
+---
+
+## something to show
+
+**At the end of 2025 I wanted to start freelancing, and for that I needed something to show.** First I made a small business-card site for my mom, as if she were a real client. When it was done, it felt like too little, so I went on. The next thing was a weather app.
+
+## yes, a weather app
+
+**About as basic as an idea gets, and that was fine.** Same as with [pare](/projects/pare/) later: less about the idea, more about the build. It was the first time I used proper React tools, like TanStack Query and Zustand. After about a month it was done. Its main feature is the background: a gradient that follows the weather in the city, and whether it's day or night there.
+
+<div class="shots">
+  <Shot src="/media/weather/new-york-day.webp" width={1600} height={900} alt="The app in New York on a sunny day: a bright sky-blue gradient behind the cards" caption="new york, sunny" />
+  <Shot src="/media/weather/vienna-overcast.webp" width={1600} height={900} alt="Vienna, overcast and -2°: the gradient turns a flat blue-grey" caption="vienna, overcast" />
+  <Shot src="/media/weather/vienna-night.webp" width={1600} height={900} alt="Vienna at night, partly cloudy and -5°: a dark navy gradient" caption="vienna, at night" />
+</div>
+
+## then came pare
+
+**As soon as the app was finished, I put the freelance idea aside.** While still working on it, I was already planning the next project, a subscription manager. I just hadn't picked the stack: NestJS with Next.js, or .NET with React. In the end I went with .NET, and that became pare. Weather also taught me that tasks in a notepad get lost, so pare went into Linear from day one.
+
+## moved home
+
+**In November I moved it to my own server, together with an AI agent.** On Vercel it called the weather API straight from the browser, key and all. Back then I didn't know that was a problem. Later, when I attacked pare, I found the same mistake there. Claude Code fixed a few bugs, tidied the desktop layout, and added a small ASP.NET proxy, so the key now stays on the server. The design and the structure are still the ones from January, on purpose.
+
+*The sun and the cloud here are also the app's favicon now.*

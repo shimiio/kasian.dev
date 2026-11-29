@@ -239,8 +239,20 @@ html[data-zoomed] .glass {
   }
 
   /* Text stays in a readable column; screenshots and clips take the full width. */
-  & > :not(.shot) {
+  & > :not(.shot, .shots) {
     max-width: 680px;
+  }
+
+  /* A few shots side by side (<div class="shots"> in MDX); stacked on phones. */
+  & > .shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 0 0.75rem;
+    margin: 0.75rem 0;
+  }
+
+  & .shots > .shot {
+    margin: 0;
   }
 
   & h2 {

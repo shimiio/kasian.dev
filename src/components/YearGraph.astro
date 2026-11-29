@@ -136,6 +136,7 @@ const lastRow = rows.length - 1;
                     </span>
                     <span class="text-(--row-muted)">{d.blurb}</span>
                   </span>
+                  <span class="yg-more" aria-hidden="true">story <span class="yg-arrow">→</span></span>
                 </a>
               );
             })}
@@ -303,11 +304,36 @@ const lastRow = rows.length - 1;
   .yg-entry {
     --px: 4px;
     display: grid;
-    grid-template-columns: 36px minmax(0, 1fr);
+    grid-template-columns: 36px minmax(0, 1fr) auto;
     align-items: start;
     gap: 0.9rem;
     padding: 0.75rem 0.75rem 1rem;
     margin-bottom: 0.25rem;
+  }
+
+  /* Says the row opens a page: quiet until the row is hovered. */
+  .yg-more {
+    padding-top: 3px; /* level with the title */
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: var(--color-faint);
+    transition: color 0.15s ease;
+  }
+
+  .yg-arrow {
+    display: inline-block;
+    transition: translate 0.15s ease;
+  }
+
+  .yg-entry:hover .yg-more,
+  .yg-entry:focus-visible .yg-more {
+    color: var(--row-acc);
+  }
+
+  .yg-entry:hover .yg-arrow,
+  .yg-entry:focus-visible .yg-arrow {
+    translate: 3px 0;
   }
 
   @media (max-width: 40rem) {
@@ -319,6 +345,13 @@ const lastRow = rows.length - 1;
       grid-template-columns: 24px minmax(0, 1fr);
       gap: 0.6rem;
       padding-left: 0.5rem;
+    }
+    /* No room on the right: under the blurb, with no hover to wait for. */
+    .yg-more {
+      grid-column: 2;
+      margin-top: -0.35rem;
+      padding-top: 0;
+      color: var(--row-acc);
     }
     .yg-entry > :global(img) {
       width: 24px;

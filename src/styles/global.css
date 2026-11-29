@@ -328,6 +328,12 @@ html[data-zoomed] .glass {
 
 }
 
+/* Why this sprite: a quiet line under the project title. */
+.sprite-note::before {
+  content: "sprite: ";
+  color: var(--color-faint);
+}
+
 /* ── Shot: a screenshot or clip in a story (Shot.astro) ─────── */
 .shot {
   display: flex;
@@ -355,6 +361,12 @@ html[data-zoomed] .glass {
     width: 100%;
     height: auto;
     background: var(--color-surface);
+  }
+
+  /* The picture and its tags (labels): tags sit in % of the picture. */
+  & .shot-media {
+    position: relative;
+    display: block;
   }
 
   & figcaption {
@@ -396,14 +408,31 @@ html[data-zoomed] .glass {
   }
 }
 
+/* A tag on a shot: which part is which. In the project colour, like the
+   play mark: dark tags vanish on dark boards. */
+.shot-label {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 2px 7px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--color-bg);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 2px rgb(12 12 14 / 0.55);
+  pointer-events: none;
+}
+
 /* Full-size view of a shot (opened from Shot.astro). */
 .shot-zoom {
+  --pad: clamp(0.5rem, 3vw, 2.5rem);
   width: 100vw;
   height: 100dvh;
   max-width: none;
   max-height: none;
   margin: 0;
-  padding: clamp(0.5rem, 3vw, 2.5rem);
+  padding: var(--pad);
   border: 0;
   background: transparent;
   cursor: zoom-out;
@@ -419,10 +448,15 @@ html[data-zoomed] .glass {
     backdrop-filter: blur(4px);
   }
 
+  & .shot-media {
+    position: relative;
+    line-height: 0;
+  }
+
   & img,
   & video {
-    max-width: 100%;
-    max-height: 100%;
+    max-width: calc(100vw - 2 * var(--pad));
+    max-height: calc(100dvh - 2 * var(--pad));
     width: auto;
     height: auto;
   }

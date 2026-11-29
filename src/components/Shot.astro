@@ -14,9 +14,21 @@
  * `autoplay` (the teaser at the top) it plays like a GIF while on screen.
  * With reduced motion every clip waits on the poster, with controls.
  *
+ * `labels` puts small tags on the picture, at x/y in % of its size (the
+ * tag's centre), e.g. to say which chip is which:
+ *
+ *   labels={[{ text: "hub", x: 48, y: 88 }]}
+ *
  * A click opens it at full size over the page (Esc, a click or the button
  * closes it); a clip goes on from the same moment.
  */
+interface Label {
+  text: string;
+  /** Centre of the tag, in % of the picture's width and height. */
+  x: number;
+  y: number;
+}
+
 interface Props {
   /** Path under public/: an image, or an .mp4 clip. */
   src: string;
@@ -30,9 +42,11 @@ interface Props {
   autoplay?: boolean;
   /** Full width instead of the text column: for the teaser. */
   wide?: boolean;
+  /** Tags on the picture: which part is which. */
+  labels?: Label[];
 }
 
-const { src, alt, caption, width = 1280, height = 720, autoplay = false, wide = false } = Astro.props;
+const { src, alt, caption, width = 1280, height = 720, autoplay = false, wide = false, labels = [] } = Astro.props;
 const clip = src.endsWith(".mp4");
 const poster = clip ? src.replace(/\.mp4$/, ".webp") : undefined;
 ---
@@ -44,24 +58,31 @@ const poster = clip ? src.replace(/\.mp4$/, ".webp") : undefined;
     data-hover-play={clip && !autoplay ? "" : undefined}
     aria-label={`Open full size: ${alt}`}
   >
-    {
-      clip ? (
-        <video
-          data-shot-clip={autoplay ? "auto" : "hover"}
-          src={src}
-          poster={poster}
-          width={width}
-          height={height}
-          muted
-          loop
-          playsinline
-          preload="metadata"
-          aria-label={alt}
-        />
-      ) : (
-        <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
-      )
-    }
+    <span class="shot-media">
+      {
+        clip ? (
+          <video
+            data-shot-clip={autoplay ? "auto" : "hover"}
+            src={src}
+            poster={poster}
+            width={width}
+            height={height}
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            aria-label={alt}
+          />
+        ) : (
+          <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+        )
+      }
+      {labels.map((l) => (
+        <span class="shot-label" aria-hidden="true" style={`left: ${l.x}%; top: ${l.y}%`}>
+          {l.text}
+        </span>
+      ))}
+    </span>
     {clip && !autoplay && (
       <span class="shot-play" aria-hidden="true">
         ▶ play
@@ -128,6 +149,10 @@ const poster = clip ? src.replace(/\.mp4$/, ".webp") : undefined;
       document.body.append(dialog);
     }
     const copy = media.cloneNode() as HTMLImageElement | HTMLVideoElement;
+    // The tags go along, on a box that hugs the picture.
+    const box = document.createElement("span");
+    box.className = "shot-media";
+    box.append(copy, ...[...frame.querySelectorAll(".shot-label")].map((l) => l.cloneNode(true)));
     copy.removeAttribute("data-shot-clip");
     copy.removeAttribute("loading");
     if (copy instanceof HTMLVideoElement && media instanceof HTMLVideoElement) {
@@ -141,7 +166,7 @@ const poster = clip ? src.replace(/\.mp4$/, ".webp") : undefined;
     const close = document.createElement("span");
     close.className = "shot-zoom-close";
     close.textContent = "esc ✕";
-    dialog.replaceChildren(copy, close);
+    dialog.replaceChildren(box, close);
     dialog.showModal();
   };
 

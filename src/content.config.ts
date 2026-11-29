@@ -29,6 +29,9 @@ const projects = defineCollection({
     finished: month.optional(),
     /** Path under public/, e.g. /sprites/kel.png */
     sprite: z.string(),
+    /** Optional: why this sprite, one short line under the title. Only
+     *  where it isn't obvious (a pun, a part nobody knows by sight). */
+    spriteNote: z.string().optional(),
     /** Project colour, like a project accent in kel: tints the background,
      *  the cursor and accents on its page. Omit to use the site accent. */
     accent: z

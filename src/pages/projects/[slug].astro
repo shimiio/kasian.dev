@@ -68,6 +68,7 @@ const links = (["live", "github", "readme"] as const)
           <h1 data-boot-text="char" class="font-pixel text-[56px] leading-none font-bold">
             {d.title}<span class="cursor text-accent" aria-hidden="true"></span>
           </h1>
+          {d.spriteNote && <p class="sprite-note text-[12px] leading-normal text-dim">{d.spriteNote}</p>}
         </div>
       </div>
       <p data-boot-text="word" class="lead max-w-[680px] font-sans text-[19px] leading-relaxed text-fg">{intro}</p>

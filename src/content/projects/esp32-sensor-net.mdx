@@ -9,6 +9,7 @@ stack: [ESP32, Arduino, Python, Ollama]
 started: 2026-05
 finished: 2026-05
 sprite: /sprites/esp32.png
+spriteNote: "a DHT22, the sensor that reads temperature and humidity"
 accent: "#3fe0c5" # the blue-cyan of its little OLED screen
 links:
     github: https://github.com/shimiio/esp32-iot-network
@@ -24,10 +25,50 @@ links:
 
 Back then I was also deep into cybersecurity, so I wanted a device that lives on a network. So the plan was: three chips, two sensors, an OLED screen, my laptop, and a local LLM hooked up to the physical side.
 
-The sensors were only a stand-in: real numbers instead of fake ones. The point was the network. Chips collect data in one place and send it straight to a main chip, which passes it on. The LLM was a formality too. I gave it a weak prompt and its analysis was weak, but it pulled the data and looked at it, and that was enough.
+<Shot
+  src="/media/esp32-sensor-net/three-chips.webp"
+  width={964}
+  height={860}
+  alt="Three ESP32 boards on breadboards: two with a white DHT22 sensor, the hub in the middle with a small OLED screen showing 23.80 C and 48.40 %"
+  caption="two sensor chips and the hub with the screen, put back together in november for these photos"
+  labels={[
+    { text: "esp3", x: 17.5, y: 87 },
+    { text: "esp1 · hub", x: 48, y: 87 },
+    { text: "esp2", x: 77, y: 87 },
+    { text: "dht22", x: 15, y: 50 },
+  ]}
+/>
+
+The sensors were only a stand-in: real numbers instead of fake ones. The point was the network. The sensor chips send their readings straight to the main chip through the air, with no router in between. The main chip passes them on to my laptop over the home Wi-Fi.
+
+<Shot
+  src="/media/esp32-sensor-net/hub-and-laptop.webp"
+  width={964}
+  height={948}
+  alt="The hub's screen shows esp2 at 3.20 C and 64.60 %, and the laptop terminal behind it prints the same readings for esp2 and esp3"
+  caption="the hub and the laptop show the same numbers: esp2 is outside the window"
+/>
+
+The LLM was a formality too, and it came later. The chips were done in a few days, and I added the LLM a few months after that. Its first analysis made no sense: the two chips showed different numbers, so it decided a sensor was probably broken. Still, it pulled the data and looked at it, and back then that was enough. For this page I had an agent make it presentable.
+
+<Shot
+  src="/media/esp32-sensor-net/llm-analysis.webp"
+  width={1919}
+  height={868}
+  alt="Terminal output: 25 minutes of readings from esp2 and esp3 sent to llama3.1:8b, and its analysis: esp2 is outdoors at 2.1 C, esp3 is indoors, esp2 was probably just moved outside"
+  caption="after the november fix: it guessed that esp2 had just gone outside"
+/>
 
 ## my own code this time
 
 **Unlike [kel](/projects/kel/), I wrote almost all of the Arduino code myself.** AI helped at the start, then I wanted to write the logic on my own. There were bugs, of course. At one point the hub flooded the Python server nonstop, the chip got hot, and the button reacted with a huge delay.
+
+<Shot
+  src="/media/esp32-sensor-net/button.mp4"
+  width={720}
+  height={600}
+  alt="A finger presses the button next to the hub's screen, and the screen switches between esp2 (3.20 C) and esp3 (23.60 C)"
+  caption="the button now: a press flips the screen between esp2 and esp3"
+/>
 
 Once I understood how it all works, I took it apart. One day I'd like to build something real from it: a local LLM at home that can use tools, where I ask it for something and it switches on an ESP32 or another device.

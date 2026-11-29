@@ -177,9 +177,32 @@ html {
 /* Pinch-zoomed in (set by src/scripts/pixel-field.ts): no live blur, which
    made zooming stutter; a darker plain glass instead, so the still pixels
    behind don't show through the text. */
-html[data-zoomed] .glass {
-  backdrop-filter: none;
-  --glass-tint: 90%;
+@media (min-width: 960px) {
+  html[data-zoomed] .glass {
+    backdrop-filter: none;
+    --glass-tint: 90%;
+  }
+}
+
+/* Narrow screens (phones, small tablets): the glass covers the whole width,
+   so the field is only ever seen blurred. A live blur over the whole screen
+   made pinch zoom freeze on phones (it is redone at every zoom step, and the
+   JS that turns it off while zoomed comes too late in a gesture). So no live
+   blur here: pixel-field.ts draws the field already smooth, it is upscaled
+   smoothly, and the grain (blurred away under the glass) is off. Keep the
+   width in sync with NARROW in pixel-field.ts. */
+@media (max-width: 959.98px) {
+  .glass {
+    backdrop-filter: none;
+  }
+
+  .pixel-field {
+    image-rendering: auto;
+  }
+
+  .backdrop::after {
+    display: none;
+  }
 }
 
 /* ── Experiment: the glass as a floating window, not a full-height strip.
@@ -446,8 +469,9 @@ html[data-zoomed] .glass {
   }
 
   &::backdrop {
-    background: rgb(8 8 10 / 0.88);
-    backdrop-filter: blur(4px);
+    /* No backdrop-filter: a live blur behind a picture that is being
+       pinch-zoomed is redone at every step and freezes phones. */
+    background: rgb(8 8 10 / 0.9);
   }
 
   & .shot-media {

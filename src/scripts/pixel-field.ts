@@ -20,6 +20,10 @@ const SOFT = 1.6; // soft cap on overlapping blobs: higher = brighter, flatter p
 const TALL = 0.6; // on tall screens, blob size follows height × TALL instead of width
 const FADE_MS = 1200; // colour change on entering / leaving a project
 const BG = [12, 12, 14]; // --color-bg
+// Narrow screens: the glass column covers the whole width, so the field is
+// only ever seen through its blur. Keep in sync with global.css.
+const NARROW = "(max-width: 959.98px)";
+const GLASS_SATURATE = 1.2; // the glass's saturate(), baked in on narrow screens
 
 // The glow: radius (share of the larger screen side), weight, and a slow
 // Lissajous path: centre (ox, oy) and swing (ax, ay) as shares of the screen,
@@ -96,12 +100,25 @@ const levelPalette = (colour: number[], strength: number): number[][] => {
   });
 };
 
+/** CSS saturate(amount), on one RGB colour: the glass's filter, done once in
+ *  the palette instead of live on every frame. */
+const saturate = ([r, g, b]: number[], s: number): number[] =>
+  [
+    (0.213 + 0.787 * s) * r + (0.715 - 0.715 * s) * g + (0.072 - 0.072 * s) * b,
+    (0.213 - 0.213 * s) * r + (0.715 + 0.285 * s) * g + (0.072 - 0.072 * s) * b,
+    (0.213 - 0.213 * s) * r + (0.715 - 0.715 * s) * g + (0.072 + 0.928 * s) * b,
+  ].map((v) => Math.min(255, Math.max(0, v)));
+
 const canvas = document.querySelector<HTMLCanvasElement>("canvas.pixel-field");
 const ctx = canvas?.getContext("2d");
 
 if (canvas && ctx) {
   const root = document.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  // On narrow screens the glass has no live blur (it made pinch zoom stutter
+  // on phones): the field is drawn already "blurred" instead, as a smooth
+  // glow with no dither, and upscaled smoothly (global.css).
+  const narrow = matchMedia(NARROW);
   let cols = 0;
   let rows = 0;
   let image: ImageData;
@@ -161,7 +178,11 @@ if (canvas && ctx) {
       r2: (b.r * side) ** 2,
       w: state.weights[i],
     }));
-    const palettes = state.colours.map((c) => levelPalette(c, state.strength));
+    const smooth = narrow.matches;
+    const palettes = state.colours.map((c) => {
+      const p = levelPalette(c, state.strength);
+      return smooth ? p.map((px) => saturate(px, GLASS_SATURATE)) : p;
+    });
     const k = new Float64Array(blobs.length);
 
     const data = image.data;
@@ -179,6 +200,20 @@ if (canvas && ctx) {
         // flattening into a solid patch), quantised to LEVELS steps; the Bayer
         // threshold decides per cell whether it rounds up or down.
         const v = (1 - Math.exp(-SOFT * total)) * LEVELS;
+        const i = (y * cols + x) * 4;
+        if (smooth) {
+          // What the blur made of the dither: the mix between the two levels
+          // (of the first blob's colour: there is one blob now).
+          const lo = Math.min(LEVELS - 1, Math.floor(v));
+          const f = v - lo;
+          const a = palettes[0][lo];
+          const b = palettes[0][lo + 1];
+          data[i] = a[0] + (b[0] - a[0]) * f;
+          data[i + 1] = a[1] + (b[1] - a[1]) * f;
+          data[i + 2] = a[2] + (b[2] - a[2]) * f;
+          data[i + 3] = 255;
+          continue;
+        }
         const level = Math.min(LEVELS, Math.floor(v + BAYER[(y & 3) * 4 + (x & 3)]));
         // Colour: one blob, picked by its share of this cell against a second
         // (transposed) Bayer threshold, so blob edges are dithered, not mixed.
@@ -193,7 +228,6 @@ if (canvas && ctx) {
           }
         }
         const px = palettes[pick][level];
-        const i = (y * cols + x) * 4;
         data[i] = px[0];
         data[i + 1] = px[1];
         data[i + 2] = px[2];
@@ -246,6 +280,7 @@ if (canvas && ctx) {
   new ResizeObserver(() => {
     if (resize()) draw(performance.now());
   }).observe(backdrop);
+  narrow.addEventListener("change", () => draw(performance.now()));
   // With reduced motion: one still frame, redrawn (without a fade) on a page change.
   document.addEventListener("astro:after-swap", () => {
     if (!reduced.matches) return;

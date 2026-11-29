@@ -367,6 +367,7 @@ html[data-zoomed] .glass {
   & .shot-media {
     position: relative;
     display: block;
+    container-type: inline-size;
   }
 
   & figcaption {
@@ -413,9 +414,10 @@ html[data-zoomed] .glass {
 .shot-label {
   position: absolute;
   translate: -50% -50%;
-  padding: 2px 7px;
+  /* Shrinks with the picture, so on a phone it doesn't cover the parts. */
+  padding: 0.15em 0.55em;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: clamp(9px, 1.8cqi, 12px);
   line-height: 1.5;
   white-space: nowrap;
   color: var(--color-bg);

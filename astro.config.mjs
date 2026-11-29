@@ -10,5 +10,8 @@ export default defineConfig({
   integrations: [mdx(), sitemap()],
   vite: {
     plugins: [tailwindcss()],
+    // No inline scripts: small ones would be inlined into the HTML, and the
+    // CSP on the server (script-src 'self') blocks those.
+    build: { assetsInlineLimit: 0 },
   },
 });

@@ -12,9 +12,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       <p class="text-dim">cd: no such page: <span data-path>/somewhere</span></p>
     </div>
     <!-- The path that was asked for, before the boot animation types it out. -->
-    <script is:inline>
-      document.querySelectorAll("[data-path]").forEach((el) => (el.textContent = location.pathname));
-    </script>
+    <script is:inline src="/404-path.js"></script>
     <p data-boot-text="word" class="text-muted">Maybe it's still an idea.</p>
     <a data-boot-text="word" href="/" class="back-link self-start">← back home</a>
   </section>

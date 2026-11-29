@@ -240,9 +240,12 @@ if (canvas && ctx) {
   resize();
   draw(performance.now());
   // Only a real size change (rotation, window resize) recreates the canvas.
-  addEventListener("resize", () => {
+  // Watched on the backdrop itself, not the window: a tab laid out before it
+  // had its real size (Zen measured a strip ~40px tall) gets no window
+  // resize, and the field stayed that strip until a reload.
+  new ResizeObserver(() => {
     if (resize()) draw(performance.now());
-  });
+  }).observe(backdrop);
   // With reduced motion: one still frame, redrawn (without a fade) on a page change.
   document.addEventListener("astro:after-swap", () => {
     if (!reduced.matches) return;

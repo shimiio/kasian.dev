@@ -1,9 +1,12 @@
 ---
 /**
- * A screenshot or a short clip in a project story, wider than the text.
+ * A screenshot or a short clip in a project story, as wide as the text.
  * In MDX (no import needed):
  *
  *   <Shot src="/media/kel/settings.mp4" alt="…" caption="…" />
+ *
+ * `wide` (the teaser at the top) takes the full width. A few side by side:
+ * wrap them in <div class="shots">…</div>.
  *
  * A clip (.mp4) waits on its poster (the .webp next to it with the same name,
  * first frame) with a small "▶ play" mark, and plays muted on a loop while
@@ -25,14 +28,16 @@ interface Props {
   height?: number;
   /** A clip plays by itself while on screen, instead of on hover. */
   autoplay?: boolean;
+  /** Full width instead of the text column: for the teaser. */
+  wide?: boolean;
 }
 
-const { src, alt, caption, width = 1280, height = 720, autoplay = false } = Astro.props;
+const { src, alt, caption, width = 1280, height = 720, autoplay = false, wide = false } = Astro.props;
 const clip = src.endsWith(".mp4");
 const poster = clip ? src.replace(/\.mp4$/, ".webp") : undefined;
 ---
 
-<figure class="shot">
+<figure class:list={["shot", wide && "shot-wide"]}>
   <button
     type="button"
     class="shot-frame px-corners"

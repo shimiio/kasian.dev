@@ -238,8 +238,9 @@ html[data-zoomed] .glass {
     margin: 0;
   }
 
-  /* Text stays in a readable column; screenshots and clips take the full width. */
-  & > :not(.shot, .shots) {
+  /* Text and single shots stay in a readable column; the teaser (wide) and
+     rows of shots take the full width. */
+  & > :not(.shot-wide, .shots) {
     max-width: 680px;
   }
 

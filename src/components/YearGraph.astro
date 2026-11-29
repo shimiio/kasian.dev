@@ -411,12 +411,17 @@ const lastRow = rows.length - 1;
 </style>
 
 <script>
-  // The footer's "ideas" link (/#ideas) opens the folded list.
+  // The footer's "ideas" links (/#ideas) open the folded list.
+  const openIdeas = () => document.querySelector<HTMLDetailsElement>("#ideas details")?.setAttribute("open", "");
+
+  // From another page: home loads with the hash.
   document.addEventListener("astro:page-load", () => {
-    const open = () => {
-      if (location.hash === "#ideas") document.querySelector<HTMLDetailsElement>("#ideas details")?.setAttribute("open", "");
-    };
-    open();
-    window.addEventListener("hashchange", open);
+    if (location.hash === "#ideas") openIdeas();
+  });
+
+  // On home itself the router only scrolls (no hashchange), so the click
+  // opens it; also when the hash is already #ideas and the list was closed.
+  document.addEventListener("click", (e) => {
+    if (location.pathname === "/" && (e.target as Element).closest?.('a[href="/#ideas"]')) openIdeas();
   });
 </script>

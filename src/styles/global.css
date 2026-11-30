@@ -6,15 +6,15 @@
 @theme {
   --color-bg: #0c0c0e;
   --color-surface: #151519;
-  /* Lines are translucent white, not fixed greys: on the glass the background
-     under them shifts (tint, pixel field), and a fixed grey drowns in it. */
+  /* Lines are translucent white, not fixed greys: in the window the background
+     under them shifts (the pixel field), and a fixed grey drowns in it. */
   --color-line: rgb(255 255 255 / 0.09);
   --color-line-strong: rgb(255 255 255 / 0.14);
   --color-fg: #e8e6e3;
   --color-fg-soft: #c9c7c3;
   --color-muted: #a1a1aa;
   --color-dim: #8b8b93;
-  --color-faint: #808089; /* was #5d5d66 (3:1); now ≥ 4.5:1 on the glass */
+  --color-faint: #808089; /* was #5d5d66 (3:1); now ≥ 4.5:1 in the window */
   --color-accent: #e8e6e3;
 
   /* Text selection: light "paper" with dark ink. */
@@ -102,7 +102,7 @@ html {
 /* ── Pixel corners: each corner cut as a 2-step stair, like old game UI.
    --px is the size of one "pixel" of the stair (default 5px; override per
    element, e.g. class="[--px:3px]"). Only for filled blocks: clip-path
-   would cut through borders. --pixel-clip is reused by the glass window. */
+   would cut through borders. --pixel-clip is reused by the window. */
 .px-corners,
 .window {
   --px-1: var(--px, 5px);
@@ -130,10 +130,38 @@ html {
   }
 }
 
-/* ── Glass, kel-style ──────────────────────────────────────────
-   A slow pixel colour field with film grain behind everything, and the
-   content column as frosted glass on top of it. --glass-tint: how
-   see-through the column is. */
+/* ── The window in a pixel puddle ──────────────────────────────
+   A slow pixel colour field (with film grain) behind everything, and the
+   content window as a clear box standing in it, like a plastic box in a
+   puddle: outside the pixels are at full strength, inside only faintly. The
+   walls are soft, and at them the water seeps in a little. A light blur
+   under the window: none at the walls, growing towards the middle.
+
+   KNOBS: all in this :root rule. Live, without a reload: DevTools → Elements
+   → select <html> → in Styles find this rule and edit a value (the field
+   picks it up on its next frame). Then copy the value you like back here. */
+:root {
+  /* The water (read by src/scripts/pixel-field.ts on every frame): */
+  --tank-wall: 0.8; /* brightness right at the walls: 0 = dark, 1 = like outside */
+  --tank-inner: 0.24; /* brightness in the middle of the window */
+  --tank-seep: 4; /* how far the water seeps in from the walls, in 8px cells */
+  --tank-soften: 4; /* how soft the walls are, in cells: 0 = a sharp edge */
+
+  /* The window: */
+  --tank-tint: 0%; /* dark fill inside; it has a hard edge, so 0 for soft walls */
+  --tank-blur: 4px; /* blur in the middle: 0px = sharp pixels everywhere */
+  --tank-blur-edge: 35%; /* where the blur reaches full strength, from the side walls */
+  --tank-blur-edge-y: 160px; /* the same from the top and bottom of the window */
+
+  /* Phones: the text is only ~20px from the screen edges, so a 35% fade
+     left the text half on sharp pixels, half on blur. Here the water and
+     the sharp strip stay within that margin, and the text is all on blur. */
+  @media (max-width: 959.98px) {
+    --tank-seep: 2;
+    --tank-blur-edge: 24px;
+  }
+}
+
 .backdrop {
   /* Sized to the *large* viewport (browser toolbars hidden), not inset: 0.
      On phones the bottom toolbar slides in and out while scrolling, which
@@ -158,56 +186,70 @@ html {
   image-rendering: pixelated;
 }
 
-/* Grain: static SVG noise over the colour field. Inside the glass it gets
-   blurred away, which is what makes the column edge read as glass. */
+/* Grain: static SVG noise over the colour field. Off on phones: a noise
+   pattern over the whole screen is redrawn at every pinch-zoom step, and
+   zooming lagged; on a phone it is too fine to see anyway. */
 .backdrop::after {
   content: "";
   position: absolute;
   inset: 0;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   opacity: 0.07;
-}
 
-.glass {
-  --glass-tint: 56%; /* share of solid bg in the column: higher = less see-through (was 68%) */
-  background: color-mix(in srgb, var(--color-bg) var(--glass-tint), transparent);
-  backdrop-filter: blur(24px) saturate(1.2);
-}
-
-/* Pinch-zoomed in (set by src/scripts/pixel-field.ts): no live blur, which
-   made zooming stutter; a darker plain glass instead, so the still pixels
-   behind don't show through the text. */
-@media (min-width: 960px) {
-  html[data-zoomed] .glass {
-    backdrop-filter: none;
-    --glass-tint: 90%;
-  }
-}
-
-/* Narrow screens (phones, small tablets): the glass covers the whole width,
-   so the field is only ever seen blurred. A live blur over the whole screen
-   made pinch zoom freeze on phones (it is redone at every zoom step, and the
-   JS that turns it off while zoomed comes too late in a gesture). So no live
-   blur here: pixel-field.ts draws the field already smooth, it is upscaled
-   smoothly, and the grain (blurred away under the glass) is off. Keep the
-   width in sync with NARROW in pixel-field.ts. */
-@media (max-width: 959.98px) {
-  .glass {
-    backdrop-filter: none;
-  }
-
-  .pixel-field {
-    image-rendering: auto;
-  }
-
-  .backdrop::after {
+  @media (max-width: 959.98px) {
     display: none;
   }
 }
 
-/* ── Experiment: the glass as a floating window, not a full-height strip.
-   On wide screens it gets a gap above and below, pixel corners, and is
-   wider than the text inside it, so there is air within the glass. */
+/* The window and its blur layer: an empty copy of the window (same size,
+   gap and pixel corners) right under it. Not inside the window: its
+   clip-path would cut the field out of what a child can blur. Both sit in
+   one grid cell, so the layer is always exactly as tall as the window. */
+body {
+  display: grid;
+}
+
+body > .window {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+
+.tank {
+  background: color-mix(in srgb, var(--color-bg) var(--tank-tint), transparent);
+  /* Its own layer, painted after the blur layer. Without it, on phones (no
+     clip-path there) plain text was painted under the blur. */
+  isolation: isolate;
+}
+
+/* The mask fades the blur out towards the walls. */
+.tank-blur {
+  backdrop-filter: blur(var(--tank-blur));
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      #000 var(--tank-blur-edge),
+      #000 calc(100% - var(--tank-blur-edge)),
+      transparent
+    ),
+    linear-gradient(
+      transparent,
+      #000 var(--tank-blur-edge-y),
+      #000 calc(100% - var(--tank-blur-edge-y)),
+      transparent
+    );
+  mask-composite: intersect;
+}
+
+/* No blur while pinch-zoomed (html[data-zoomed], set by pixel-field.ts as
+   soon as two fingers touch the screen): it is redone at every zoom step,
+   and zooming stutters. Phones and laptops alike. */
+html[data-zoomed] .tank-blur {
+  backdrop-filter: none;
+}
+
+/* On wide screens the window floats: a gap above and below, pixel corners,
+   and wider than the text inside it, so there is air within the window. */
 @media (min-width: 1000px) {
   .window {
     --px: 6px;
@@ -218,16 +260,6 @@ html {
        as before. (Not a %: padding % is taken from the page, not the window.) */
     padding-inline: calc((960px - 772px) / 2);
     clip-path: var(--pixel-clip);
-  }
-}
-
-@media (min-width: 880px) {
-  .glass {
-    /* The glass edges: 1px light lines left and right. 0 = no edges. */
-    --glass-edge: transparent; /* was rgb(255 255 255 / 0.06) */
-    box-shadow:
-      inset 1px 0 0 var(--glass-edge),
-      inset -1px 0 0 var(--glass-edge);
   }
 }
 

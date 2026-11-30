@@ -91,7 +91,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <div class="backdrop" aria-hidden="true" transition:persist="backdrop">
       <canvas class="pixel-field"></canvas>
     </div>
-    <div class="glass window mx-auto flex min-h-dvh max-w-[960px] flex-col gap-18 px-5 pt-10 sm:px-6 pb-16">
+    <!-- The blur under the window (global.css: the window in a pixel puddle). -->
+    <div class="tank-blur window mx-auto max-w-[960px]" aria-hidden="true"></div>
+    <div class="tank window mx-auto flex min-h-dvh max-w-[960px] flex-col gap-18 px-5 pt-10 sm:px-6 pb-16">
       <Header />
       <main>
         <slot />

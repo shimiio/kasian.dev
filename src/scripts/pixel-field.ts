@@ -20,10 +20,15 @@ const SOFT = 1.6; // soft cap on overlapping blobs: higher = brighter, flatter p
 const TALL = 0.6; // on tall screens, blob size follows height × TALL instead of width
 const FADE_MS = 1200; // colour change on entering / leaving a project
 const BG = [12, 12, 14]; // --color-bg
-// Narrow screens: the glass column covers the whole width, so the field is
-// only ever seen through its blur. Keep in sync with global.css.
-const NARROW = "(max-width: 959.98px)";
-const GLASS_SATURATE = 1.2; // the glass's saturate(), baked in on narrow screens
+// The window stands in the field like a clear box in a puddle: inside, the
+// field is dimmed here and seeps in at the walls (see `through` in draw).
+// Its knobs (--tank-wall, --tank-inner, --tank-seep, --tank-soften) live in
+// global.css, read on every frame so they can be changed live in DevTools.
+const knob = (name: string, fallback: number) => {
+  const value = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+  return Number.isNaN(value) ? fallback : value; // 0 is a real value here
+};
+
 
 // The glow: radius (share of the larger screen side), weight, and a slow
 // Lissajous path: centre (ox, oy) and swing (ax, ay) as shares of the screen,
@@ -100,25 +105,12 @@ const levelPalette = (colour: number[], strength: number): number[][] => {
   });
 };
 
-/** CSS saturate(amount), on one RGB colour: the glass's filter, done once in
- *  the palette instead of live on every frame. */
-const saturate = ([r, g, b]: number[], s: number): number[] =>
-  [
-    (0.213 + 0.787 * s) * r + (0.715 - 0.715 * s) * g + (0.072 - 0.072 * s) * b,
-    (0.213 - 0.213 * s) * r + (0.715 + 0.285 * s) * g + (0.072 - 0.072 * s) * b,
-    (0.213 - 0.213 * s) * r + (0.715 - 0.715 * s) * g + (0.072 + 0.928 * s) * b,
-  ].map((v) => Math.min(255, Math.max(0, v)));
-
 const canvas = document.querySelector<HTMLCanvasElement>("canvas.pixel-field");
 const ctx = canvas?.getContext("2d");
 
 if (canvas && ctx) {
   const root = document.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  // On narrow screens the glass has no live blur (it made pinch zoom stutter
-  // on phones): the field is drawn already "blurred" instead, as a smooth
-  // glow with no dither, and upscaled smoothly (global.css).
-  const narrow = matchMedia(NARROW);
   let cols = 0;
   let rows = 0;
   let image: ImageData;
@@ -128,7 +120,13 @@ if (canvas && ctx) {
   const backdrop = canvas.parentElement ?? root;
   const resize = () => {
     const box = backdrop.getBoundingClientRect();
-    const nextCols = Math.ceil(box.width / CELL);
+    // The grid starts at the window's left edge (its width is a multiple of
+    // CELL), so no cell is cut in half along the window's sides: one extra
+    // column, shifted left by up to a cell.
+    const left = document.querySelector(".tank")?.getBoundingClientRect().left ?? 0;
+    const shift = ((left % CELL) + CELL) % CELL;
+    canvas.style.left = shift ? `${shift - CELL}px` : "0";
+    const nextCols = Math.ceil(box.width / CELL) + (shift ? 1 : 0);
     const nextRows = Math.ceil(box.height / CELL);
     if (nextCols === cols && nextRows === rows) return false;
     cols = nextCols;
@@ -178,12 +176,38 @@ if (canvas && ctx) {
       r2: (b.r * side) ** 2,
       w: state.weights[i],
     }));
-    const smooth = narrow.matches;
-    const palettes = state.colours.map((c) => {
-      const p = levelPalette(c, state.strength);
-      return smooth ? p.map((px) => saturate(px, GLASS_SATURATE)) : p;
-    });
+    const palettes = state.colours.map((c) => levelPalette(c, state.strength));
     const k = new Float64Array(blobs.length);
+
+    // How much of the field gets through at each cell (1 = all).
+    // Inside the window: faint in the middle, brighter near any wall (the
+    // water seeping in). Outside: back to full over --tank-soften cells, so
+    // the wall itself is a soft, dithered edge, not a line. In cell units;
+    // the window's top and bottom move with the page (see the scroll listener).
+    let through: ((cx: number, cy: number) => number) | null = null;
+    const win = document.querySelector(".tank");
+    if (win) {
+      const box = win.getBoundingClientRect();
+      const offset = parseFloat(canvas.style.left) || 0;
+      const l = (box.left - offset) / CELL;
+      const r = (box.right - offset) / CELL;
+      const t = box.top / CELL;
+      const b = box.bottom / CELL;
+      const wall = knob("--tank-wall", 0.8);
+      const inner = knob("--tank-inner", 0.24);
+      const reach = Math.max(0.1, knob("--tank-seep", 4));
+      const soften = Math.max(0, knob("--tank-soften", 4));
+      through = (cx, cy) => {
+        const ox = Math.max(l - cx, 0, cx - r);
+        const oy = Math.max(t - cy, 0, cy - b);
+        if (ox > 0 || oy > 0) {
+          const d = Math.hypot(ox, oy); // cells outside the window
+          return soften > 0 && d < soften ? wall + (1 - wall) * (d / soften) : 1;
+        }
+        const d = Math.min(cx - l, r - cx, cy - t, b - cy); // cells from the nearest wall
+        return inner + (wall - inner) * Math.exp(-d / reach);
+      };
+    }
 
     const data = image.data;
     for (let y = 0; y < rows; y++) {
@@ -199,21 +223,8 @@ if (canvas && ctx) {
         // Brightness: soft-capped (overlaps approach full strength without
         // flattening into a solid patch), quantised to LEVELS steps; the Bayer
         // threshold decides per cell whether it rounds up or down.
-        const v = (1 - Math.exp(-SOFT * total)) * LEVELS;
+        const v = (1 - Math.exp(-SOFT * total)) * LEVELS * (through ? through(x + 0.5, y + 0.5) : 1);
         const i = (y * cols + x) * 4;
-        if (smooth) {
-          // What the blur made of the dither: the mix between the two levels
-          // (of the first blob's colour: there is one blob now).
-          const lo = Math.min(LEVELS - 1, Math.floor(v));
-          const f = v - lo;
-          const a = palettes[0][lo];
-          const b = palettes[0][lo + 1];
-          data[i] = a[0] + (b[0] - a[0]) * f;
-          data[i + 1] = a[1] + (b[1] - a[1]) * f;
-          data[i + 2] = a[2] + (b[2] - a[2]) * f;
-          data[i + 3] = 255;
-          continue;
-        }
         const level = Math.min(LEVELS, Math.floor(v + BAYER[(y & 3) * 4 + (x & 3)]));
         // Colour: one blob, picked by its share of this cell against a second
         // (transposed) Bayer threshold, so blob edges are dithered, not mixed.
@@ -237,12 +248,10 @@ if (canvas && ctx) {
     ctx.putImageData(image, 0, 0);
   };
 
-  // Pinch zoom (touchpad or phone): the glass column blurs whatever is under
-  // it, so a moving field makes the browser redo that blur for the whole,
-  // now magnified, column on every frame, and zooming stutters. While the
-  // page is zoomed in, and for a moment after any zoom step, the field holds
-  // still, and html[data-zoomed] swaps the blur for a darker plain glass
-  // (global.css).
+  // Pinch zoom (touchpad or phone): the blur under the window is redone for
+  // the whole, now magnified, window on every frame, and zooming stutters.
+  // While the page is zoomed in, and for a moment after any zoom step, the
+  // field holds still and html[data-zoomed] turns the blur off (global.css).
   const vv = window.visualViewport;
   let zoomUntil = 0;
   let scale = vv?.scale ?? 1;
@@ -251,7 +260,21 @@ if (canvas && ctx) {
     scale = vv.scale;
     zoomUntil = performance.now() + 400;
   });
-  const zoomed = (now: number) => scale > 1.01 || now < zoomUntil;
+  // On a touch screen the first zoom step comes in a frame too late: the
+  // blur was already being redone. Two fingers on the screen are known
+  // before the browser starts zooming, so they count as zoomed right away.
+  let pinching = false;
+  const setPinch = (e: TouchEvent) => {
+    const now = e.touches.length >= 2;
+    if (now === pinching) return;
+    pinching = now;
+    if (now) root.setAttribute("data-zoomed", "");
+    else zoomUntil = performance.now() + 400; // let the zoom settle
+  };
+  addEventListener("touchstart", setPinch, { passive: true });
+  addEventListener("touchend", setPinch, { passive: true });
+  addEventListener("touchcancel", setPinch, { passive: true });
+  const zoomed = (now: number) => pinching || scale > 1.01 || now < zoomUntil;
 
   // Motion is drawn at FPS; while colours fade, every frame is drawn so the
   // fade itself stays smooth.
@@ -280,7 +303,32 @@ if (canvas && ctx) {
   new ResizeObserver(() => {
     if (resize()) draw(performance.now());
   }).observe(backdrop);
-  narrow.addEventListener("change", () => draw(performance.now()));
+  // The window's top and bottom move with the page, so the field is
+  // redrawn on scroll, not only at FPS. But only while one of them is on
+  // screen (near the start or the end of the page), and once more after it
+  // left: a redraw makes the browser redo the blur under the window, and
+  // doing that on every scroll frame made scrolling lag.
+  const EDGE_MARGIN = 200; // px around the screen: the soft wall, seep and blur fade
+  let scrollQueued = false;
+  let edgeShown = false;
+  addEventListener(
+    "scroll",
+    () => {
+      if ("zoomed" in root.dataset || scrollQueued) return;
+      const box = document.querySelector(".tank")?.getBoundingClientRect();
+      if (!box) return;
+      const near = (y: number) => y > -EDGE_MARGIN && y < innerHeight + EDGE_MARGIN;
+      const shown = near(box.top) || near(box.bottom);
+      if (!shown && !edgeShown) return;
+      edgeShown = shown;
+      scrollQueued = true;
+      requestAnimationFrame(() => {
+        scrollQueued = false;
+        draw(performance.now());
+      });
+    },
+    { passive: true },
+  );
   // With reduced motion: one still frame, redrawn (without a fade) on a page change.
   document.addEventListener("astro:after-swap", () => {
     if (!reduced.matches) return;

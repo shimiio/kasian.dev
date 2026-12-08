@@ -141,12 +141,12 @@ const lastRow = rows.length - 1;
                   href={projectUrl(p)}
                   data-vim-stop
                   style={`--row-p: ${c}`}
-                  class="row yg-entry px-corners"
+                  class:list={["row yg-entry px-corners", d.major && "yg-major"]}
                 >
-                  <Sprite src={d.sprite} size={36} transition={spriteTransition(p)} />
+                  <Sprite src={d.sprite} size={d.major ? 48 : 36} transition={spriteTransition(p)} />
                   <span class="flex min-w-0 flex-col gap-1">
                     <span class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                      <span class="text-[17px] font-bold">{d.title}</span>
+                      <span class="yg-title">{d.title}</span>
                       <span class="text-xs text-(--row-dim)">
                         <span class="text-(--row-acc)">{CATEGORY_LABEL[d.category]}</span> ·{" "}
                         <StatusMark project={p} markClass="text-(--row-acc)" /> · {projectWhen(p)}
@@ -353,11 +353,27 @@ const lastRow = rows.length - 1;
   .yg-entry {
     --px: 4px;
     display: grid;
-    grid-template-columns: 36px minmax(0, 1fr) auto;
+    /* As wide as a major sprite, so all titles start on one line. */
+    grid-template-columns: 48px minmax(0, 1fr) auto;
     align-items: start;
     gap: 0.9rem;
     padding: 0.75rem 0.75rem 1rem;
     margin-bottom: 0.25rem;
+  }
+
+  .yg-entry > :global(picture > img) {
+    justify-self: center;
+  }
+
+  .yg-title {
+    font-size: 17px;
+    line-height: 28px; /* the same for both sizes: level with the node */
+    font-weight: 700;
+  }
+
+  /* The big ones (kel, pare): the sprite at 4x instead of 3x, a larger title. */
+  .yg-major .yg-title {
+    font-size: 21px;
   }
 
   /* Says the row opens a page: quiet until the row is hovered. */
@@ -391,7 +407,7 @@ const lastRow = rows.length - 1;
       --col-gap: 0.5rem;
     }
     .yg-entry {
-      grid-template-columns: 24px minmax(0, 1fr);
+      grid-template-columns: 36px minmax(0, 1fr);
       gap: 0.6rem;
       padding-left: 0.5rem;
     }
@@ -402,10 +418,17 @@ const lastRow = rows.length - 1;
       padding-top: 4px;
       color: var(--row-acc);
     }
-    .yg-entry > :global(img) {
+    .yg-entry > :global(picture > img) {
       width: 24px;
       height: 24px;
       margin-top: 1px;
+    }
+    .yg-major > :global(picture > img) {
+      width: 36px;
+      height: 36px;
+    }
+    .yg-major .yg-title {
+      font-size: 19px;
     }
   }
 </style>

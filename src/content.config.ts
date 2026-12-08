@@ -56,6 +56,9 @@ const projects = defineCollection({
         readme: z.string().optional(),
       })
       .default({}),
+    /** One of the big ones: a larger sprite and title on home. Keep it to a
+     *  couple, or nothing stands out. */
+    major: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),
 });

@@ -4,6 +4,7 @@ Sources for the pixel sprites in `public/sprites/`. Not served.
 
 - `palette.gpl`: the shared palette. In Aseprite: Palette menu → Load Palette.
 - `<name>.aseprite`: the source of each sprite in `public/sprites/<name>.png`.
+- `pare-animation.aseprite`: the pear losing its peel, 7 frames of 24×24, from the pare app. Exported as a ping-pong loop to `public/sprites/pare-animated.webp` (`spriteAnimated:` in the `.mdx`), with longer rests: 1.2s whole, 2.7s peeled.
 - `drafts/`: placeholder sprites at 1×, 12×12. A starting point to redraw over, not the final art.
 
 Rules for the set:

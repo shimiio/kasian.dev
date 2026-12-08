@@ -1,0 +1,295 @@
+---
+/**
+ * The same page of a project at different times, in one frame: a line of
+ * dates on top (like the graph on home), the picture under it, and
+ * "← older / newer →". Starts on the last version; once on screen it rewinds
+ * to the first and comes back, one time. A click on a date or an arrow stops
+ * that. With reduced motion (or no JS) it just stays on the last one.
+ *
+ * In MDX (no import needed). All pictures need the same size, and captions
+ * stay under ~42 characters, so on a phone they take one line and the text
+ * below doesn't jump:
+ *
+ *   <Evolution width={1904} height={938} steps={[
+ *     { when: "may 3", src: "/media/pare/may-3.webp", alt: "…", caption: "…" },
+ *   ]} />
+ */
+import Shot from "./Shot.astro";
+
+interface Props {
+  steps: { when: string; src: string; alt: string; caption: string }[];
+  width: number;
+  height: number;
+}
+
+const { steps, width, height } = Astro.props;
+const last = steps.length - 1;
+---
+
+<div class="evo shot-wide" data-evo>
+  <div class="evo-line" role="group" aria-label="Versions">
+    {
+      steps.map((s, i) => (
+        <button type="button" class="evo-date" aria-pressed={i === last ? "true" : "false"}>
+          {s.when}
+        </button>
+      ))
+    }
+  </div>
+  <div class="evo-stage">
+    {
+      steps.map((s, i) => (
+        <div class="evo-step" hidden={i !== last}>
+          <Shot wide src={s.src} alt={s.alt} caption={s.caption} width={width} height={height} />
+        </div>
+      ))
+    }
+  </div>
+  <div class="evo-nav">
+    <button type="button" data-evo-go="-1">← older</button>
+    <button type="button" data-evo-go="1" aria-disabled="true">newer →</button>
+  </div>
+</div>
+
+<script>
+  const STAY_MS = 1900; // each version, while it goes by itself
+  const REWIND_MS = 450; // the same on the way back to the first
+  const DISSOLVE_MS = 400; // same as evo-dissolve below
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const setup = (root: HTMLElement) => {
+    const dates = [...root.querySelectorAll<HTMLButtonElement>(".evo-date")];
+    const steps = [...root.querySelectorAll<HTMLElement>(".evo-step")];
+    const arrows = [...root.querySelectorAll<HTMLButtonElement>("[data-evo-go]")];
+    const imgs = steps.map((s) => s.querySelector("img")!);
+    const last = steps.length - 1;
+    let now = last;
+    let timer = 0; // the next version by itself
+    let tidy = 0; // the end of the dissolve
+
+    const show = (to: number) => {
+      if (to === now || !steps[to]) return;
+      clearTimeout(tidy);
+      const from = now;
+      now = to;
+      dates.forEach((d, i) => d.setAttribute("aria-pressed", String(i === to)));
+      arrows.forEach((a) => a.setAttribute("aria-disabled", String(!steps[to + Number(a.dataset.evoGo)])));
+      // The old version stays underneath until the new one has covered it.
+      const settle = () =>
+        steps.forEach((s, i) => {
+          s.hidden = i !== to;
+          s.classList.remove("evo-in", "evo-out");
+        });
+      settle();
+      if (reduced.matches) return;
+      steps[from].hidden = false;
+      steps[from].classList.add("evo-out");
+      steps[to].classList.add("evo-in");
+      tidy = window.setTimeout(settle, DISSOLVE_MS);
+    };
+
+    // Hidden pictures are lazy: fetch them all before the first change.
+    const load = () =>
+      Promise.all(
+        imgs.map((img) => {
+          img.loading = "eager";
+          return img.decode().catch(() => {});
+        }),
+      );
+
+    let byItself = !reduced.matches;
+    const stop = () => {
+      byItself = false;
+      clearTimeout(timer);
+      observer.disconnect();
+    };
+    let dir = -1; // back to the first, then forward
+    const next = () => {
+      show(now + dir);
+      if (now === 0) dir = 1;
+      if (now === last) return stop();
+      timer = window.setTimeout(next, dir === 1 ? STAY_MS : REWIND_MS);
+    };
+    // Only while on screen; scrolled away, it waits where it was.
+    const observer = new IntersectionObserver(
+      async ([entry]) => {
+        clearTimeout(timer);
+        if (!entry.isIntersecting) return;
+        await load();
+        clearTimeout(timer);
+        if (byItself) timer = window.setTimeout(next, STAY_MS);
+      },
+      { threshold: 0.6 },
+    );
+
+    if (byItself) observer.observe(root);
+    const pick = async (to: () => number) => {
+      stop();
+      await load();
+      show(to());
+    };
+    dates.forEach((d, i) => d.addEventListener("click", () => pick(() => i)));
+    arrows.forEach((a) => a.addEventListener("click", () => pick(() => now + Number(a.dataset.evoGo))));
+    // Opening a version full size also stops it.
+    root.querySelector(".evo-stage")!.addEventListener("click", stop);
+    document.addEventListener("astro:before-swap", stop, { once: true });
+  };
+
+  document.addEventListener("astro:page-load", () =>
+    document.querySelectorAll<HTMLElement>("[data-evo]").forEach(setup),
+  );
+</script>
+
+<style>
+  .evo {
+    position: relative;
+    --node: 12px;
+    --line: 4px;
+  }
+
+  /* The line runs from the first node to the last, at the right edge. */
+  .evo-line {
+    display: flex;
+  }
+
+  .evo-date {
+    position: relative;
+    flex: 1;
+    padding: calc(var(--node) + 8px) 0 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: left;
+    color: var(--color-dim);
+    cursor: pointer;
+  }
+
+  .evo-date:last-child {
+    flex: none;
+  }
+
+  .evo-date:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc((var(--node) - var(--line)) / 2);
+    height: var(--line);
+    background: color-mix(in oklab, var(--color-accent) 35%, var(--color-surface));
+  }
+
+  .evo-date::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--node);
+    height: var(--node);
+    border: 3px solid color-mix(in oklab, var(--color-accent) 55%, var(--color-surface));
+    background: var(--color-bg);
+  }
+
+  .evo-date:hover,
+  .evo-date[aria-pressed="true"] {
+    color: var(--color-fg);
+  }
+
+  .evo-date:hover::after {
+    border-color: var(--color-accent);
+  }
+
+  .evo-date[aria-pressed="true"]::after {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+  }
+
+  .evo-date:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+
+  .evo-stage {
+    display: grid;
+  }
+
+  .evo-step {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .evo-step :global(.shot) {
+    margin: 4px 0 0.75rem;
+  }
+
+  /* On the caption's line, at the right; on phones under it. */
+  .evo-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .evo-nav button {
+    padding: 6px 0;
+    color: var(--color-accent);
+    cursor: pointer;
+  }
+
+  .evo-nav button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .evo-nav button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .evo-nav button[aria-disabled="true"] {
+    color: var(--color-faint);
+    text-decoration: none;
+    cursor: default;
+  }
+
+  @media (width >= 640px) {
+    .evo-nav {
+      position: absolute;
+      right: 0;
+      bottom: calc(0.75rem - 6px);
+      gap: 2ch;
+      margin: 0;
+    }
+  }
+
+  .evo-out :global(figcaption) {
+    visibility: hidden;
+  }
+
+  .evo-in {
+    z-index: 1;
+  }
+
+  /* The new version comes in as pixels: a quarter of them, half, three
+     quarters, all. */
+  .evo-in :global(.shot-frame) {
+    mask-size: 16px 16px;
+    animation: evo-dissolve 400ms step-end;
+  }
+
+  @keyframes evo-dissolve {
+    0% {
+      mask-image: conic-gradient(#000 25%, transparent 0);
+    }
+    33% {
+      mask-image: conic-gradient(#000 25%, transparent 0 50%, #000 0 75%, transparent 0);
+    }
+    66% {
+      mask-image: conic-gradient(#000 75%, transparent 0);
+    }
+    100% {
+      mask-image: none;
+    }
+  }
+</style>

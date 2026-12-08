@@ -8,6 +8,7 @@ stack: [ASP.NET Core, React, PostgreSQL, Docker]
 started: 2026-03
 finished: 2026-06
 sprite: /sprites/pare.png
+spriteAnimated: /sprites/pare-animated.webp
 spriteNote: "a half-peeled pear: pare sounds like pear, and to pare is to peel, or to cut costs down"
 accent: "#8fbf3a" # pear green, from the sprite
 backdrop: "#4fd17a" # yellow-green turns olive on the background; cooler green stays fresh
@@ -15,6 +16,18 @@ links:
   github: https://github.com/shimiio/pare-app
   live: https://pare.kasian.dev
 ---
+
+<Evolution
+  width={1904}
+  height={938}
+  steps={[
+    { when: "may 3", src: "/media/pare/may-3.webp", alt: "The first subscriptions page: plain white text on black, and test subscriptions named sda, ddx and gbb", caption: "first try, with subs called sda and ddx" },
+    { when: "jun 4", src: "/media/pare/jun-4.webp", alt: "A month later: real services with their icons, grey cards and a grainy background", caption: "a month later: real names, no logo yet" },
+    { when: "jun 20", src: "/media/pare/jun-20.webp", alt: "At release: a tidier list with a price per day, and a purple star as the logo", caption: "release, with a purple star for a logo" },
+    { when: "dec", src: "/media/pare/dec.webp", alt: "After the redesign: warm dark colours, a pixel background, a pear as the logo, and a bar under each subscription showing how close its next payment is", caption: "now, with the pear (sample data)" },
+  ]}
+/>
+
 ## why a subscription manager
 
 **I wanted to work in Austria, so I picked the stack first: ASP.NET and React.** After about a week of comparing options, it looked like the most popular combo there. (It is, just mostly not at junior level.) I wanted something practical, but simple, so it became a tool for my own monthly payments. Before starting, I spent two weeks learning to set it all up, and wrote it down as a [starter template](https://github.com/shimiio/dotnet-react-starter) to build pare on.
@@ -39,7 +52,11 @@ I'd never set up a server, so first I built a pretend VPS in VirtualBox to pract
 
 **I wrote pare without AI agents.** I had no AI subscription at all, only chats in the browser for examples, and I typed the code myself instead of copy-pasting. I used Copilot's agent just a few times: when I was desperate over a bug, and for the charts, which I didn't know how to build. It made a working mock, and that amazed me. It was the first time an agent really built something for me. [kel](/projects/kel/) went the other way.
 
-Once pare was done, I let an agent in for the extras: it made the site work on phones, and it will do the coming redesign. The base build, the whole project, is mine.
+Once pare was done, I let an agent in for the extras: it made the site work on phones, and later did the redesign. The base build, the whole project, is mine.
+
+## a pear instead of a star
+
+**pare's old logo was a purple star from an icon pack, and it meant nothing.** The pear wasn't even drawn for the app: it started as pare's sprite on this site. In December the whole app was redesigned around it. I drew a bigger pear in Aseprite and animated it losing its peel, and Claude Code did the redesign. The colours come from the pear, and every subscription has a bar that gets peeled as the next payment comes closer.
 
 ## how it is now
 

@@ -29,6 +29,9 @@ const projects = defineCollection({
     finished: month.optional(),
     /** Path under public/, e.g. /sprites/kel.png */
     sprite: z.string(),
+    /** Optional: an animated version (.webp) for the project page. Drawn at
+     *  24×24, so it only fits the big box there; lists keep `sprite`. */
+    spriteAnimated: z.string().optional(),
     /** Optional: why this sprite, one short line under the title. Only
      *  where it isn't obvious (a pun, a part nobody knows by sight). */
     spriteNote: z.string().optional(),

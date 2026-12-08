@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro";
 import { render } from "astro:content";
+import Evolution from "../../components/Evolution.astro";
 import Heading from "../../components/Heading.astro";
 import Link from "../../components/Link.astro";
 import Shot from "../../components/Shot.astro";
@@ -62,7 +63,7 @@ const links = (["live", "github", "readme"] as const)
       <a href="/#projects" class="text-[13px] text-dim hover:text-accent">← projects/</a>
       <div class="flex flex-wrap items-center gap-7">
         <div class="px-corners flex size-40 items-center justify-center bg-surface">
-          <Sprite src={d.sprite} size={120} alt={`${d.title} sprite`} transition={spriteTransition(project)} />
+          <Sprite src={d.sprite} animated={d.spriteAnimated} size={120} alt={`${d.title} sprite`} transition={spriteTransition(project)} />
         </div>
         <div class="flex min-w-0 flex-[1_1_320px] flex-col gap-2.5">
           <h1 data-boot-text="char" class="font-pixel text-[56px] leading-none font-bold">
@@ -107,7 +108,7 @@ const links = (["live", "github", "readme"] as const)
     </dl>
 
     <article data-boot-section="children" data-boot-label="story/" class="story">
-      <Content components={{ Shot, h2: Heading, a: Link }} />
+      <Content components={{ Shot, Evolution, h2: Heading, a: Link }} />
     </article>
 
     <nav class="flex flex-wrap justify-between gap-4 border-t border-line pt-6 text-[13px]">

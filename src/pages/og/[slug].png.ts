@@ -1,6 +1,7 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { CATEGORY_LABEL } from "../../lib/categories";
 import { type OgCard, ogImage } from "../../lib/og";
+import { PORTFOLIO } from "../../lib/portfolio";
 import { getProjects, projectAccent, SITE_BACKDROP } from "../../lib/projects";
 
 // Link preview images: /og/index.png for the site, /og/<project>.png for each
@@ -13,8 +14,16 @@ export const getStaticPaths = (async () => {
     colour: SITE_BACKDROP,
     sprites: projects.map((p) => p.data.sprite),
   };
+  const portfolio: OgCard = {
+    title: "Pavlo Kasian",
+    text: `${PORTFOLIO.role}, near Vienna. Projects, what I did in each, and where to see it.`,
+    meta: "portfolio",
+    colour: SITE_BACKDROP,
+    sprites: projects.map((p) => p.data.sprite),
+  };
   return [
     { params: { slug: "index" }, props: { card: site } },
+    { params: { slug: "portfolio" }, props: { card: portfolio } },
     ...projects.map((p) => ({
       params: { slug: p.id },
       props: {

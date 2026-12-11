@@ -59,6 +59,16 @@ const projects = defineCollection({
     /** One of the big ones: a larger sprite and title on home. Keep it to a
      *  couple, or nothing stands out. */
     major: z.boolean().default(false),
+    /** The /portfolio view of the project: facts for someone hiring, not the
+     *  story. Text may hold [links](url). */
+    portfolio: z
+      .object({
+        /** What I did, one line each: the big card of a major project. */
+        points: z.array(z.string()).default([]),
+        /** One line in the short list; the blurb without it. */
+        line: z.string().optional(),
+      })
+      .optional(),
     draft: z.boolean().default(false),
   }),
 });

@@ -1,0 +1,278 @@
+---
+/**
+ * The short version for someone hiring (see lib/portfolio.ts). No boot
+ * animation: this page is read in a minute, not explored.
+ */
+import Sprite from "../components/Sprite.astro";
+import StatusMark from "../components/StatusMark.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { external, LINKS, SITE } from "../config";
+import { inlineLinks, ORDER, PORTFOLIO, rainbow, SITE_ENTRY, SKILLS } from "../lib/portfolio";
+import { getProjects, type Project, projectAccent, projectUrl, projectWhen, SITE_ACCENT } from "../lib/projects";
+
+const rank = (id: string) => {
+  const i = ORDER.indexOf(id);
+  return i === -1 ? ORDER.length : i;
+};
+const projects = (await getProjects()).sort((a, b) => rank(a.id) - rank(b.id));
+const major = projects.filter((p) => p.data.major);
+// kasian.dev has no colour of its own: it holds them all.
+const siteColours = rainbow(projects.map((p) => p.data.accent));
+
+const codeLinks = (links: { live?: string; github?: string }, story?: string) =>
+  [
+    links.live && { label: "live", href: links.live },
+    links.github && { label: "code", href: links.github },
+    story && { label: "story →", href: story },
+  ].filter((l): l is { label: string; href: string } => !!l);
+
+// The short list: the smaller projects and this site, one row each.
+type Row = {
+  id: string;
+  title: string;
+  when: string;
+  line: string;
+  stack: string[];
+  colour: string;
+  project?: Project;
+  rainbow?: boolean;
+  links: { label: string; href: string }[];
+};
+const rows: Row[] = [
+  ...projects
+    .filter((p) => !p.data.major)
+    .map((p) => ({
+      id: p.id,
+      title: p.data.title,
+      when: projectWhen(p),
+      line: p.data.portfolio?.line ?? p.data.blurb,
+      stack: p.data.stack,
+      colour: projectAccent(p),
+      project: p,
+      links: codeLinks(p.data.links, projectUrl(p)),
+    })),
+  { ...SITE_ENTRY, colour: SITE_ACCENT, rainbow: true, links: codeLinks(SITE_ENTRY.links) },
+].sort((a, b) => rank(a.id) - rank(b.id));
+
+// Skill → where: names and colours of the places on this page.
+const place = (id: string) => {
+  const p = projects.find((x) => x.id === id);
+  return p
+    ? { id, title: p.data.title, colour: projectAccent(p), rainbow: false }
+    : { id, title: SITE_ENTRY.title, colour: SITE_ACCENT, rainbow: true };
+};
+
+const contacts = [
+  { label: "cv.pdf", href: LINKS.cv },
+  { label: "github", href: LINKS.github },
+  { label: "linkedin", href: LINKS.linkedin },
+  { label: "email", href: LINKS.email && !LINKS.email.includes(":") ? `mailto:${LINKS.email}` : LINKS.email },
+].filter((l) => l.href);
+---
+
+<BaseLayout title="portfolio" description={`${SITE.name}: ${PORTFOLIO.role}, near Vienna. Projects, what I did in each, and where to see it.`} ogImage="/og/portfolio.png">
+  <div class="flex flex-col gap-16" style={`--rainbow: ${siteColours}`}>
+    <section class="flex flex-col gap-5">
+      <h1 class="font-pixel text-[clamp(30px,8vw,52px)] leading-none font-bold">
+        Pavlo Kasian<span class="cursor text-accent" aria-hidden="true"></span>
+      </h1>
+      <p class="text-lg text-fg">{PORTFOLIO.role}</p>
+      <p class="pf-intro max-w-160 font-sans text-[17px] leading-relaxed text-fg-soft" set:html={inlineLinks(PORTFOLIO.intro)} />
+      <p class="max-w-160 font-sans text-[15px] leading-relaxed text-muted">{PORTFOLIO.availability}</p>
+      <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        {contacts.map((l) => <a href={l.href} {...external(l.href)} class="underline underline-offset-3 hover:text-accent">{l.label}</a>)}
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="text-sm font-medium text-dim">projects/</h2>
+      {
+        major.map((p) => (
+          <article id={p.id} data-vim-stop tabindex="-1" style={`--p: ${projectAccent(p)}`} class="pf-card px-corners flex scroll-mt-8 flex-col gap-4 p-5 sm:p-6">
+            <div class="flex items-center gap-4">
+              <Sprite src={p.data.sprite} size={36} alt="" />
+              <div class="flex flex-col gap-1.5">
+                <h3 class="font-pixel text-2xl leading-none">
+                  <a href={projectUrl(p)} class="pf-title">{p.data.title}</a>
+                </h3>
+                <p class="text-[12px] text-dim">
+                  {projectWhen(p)} · <StatusMark project={p} markClass="pf-mark" />
+                </p>
+              </div>
+            </div>
+            <p class="font-sans text-[16px] leading-relaxed text-fg-soft">{p.data.blurb}</p>
+            {
+              p.data.portfolio?.points.length ? (
+                <ul class="pf-points flex flex-col gap-1.5 font-sans text-[15px] leading-relaxed">
+                  {p.data.portfolio.points.map((point) => <li set:html={inlineLinks(point)} />)}
+                </ul>
+              ) : null
+            }
+            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-line pt-3 text-[13px]">
+              <span class="text-dim">{p.data.stack.join(" · ")}</span>
+              <span class="flex gap-4">
+                {codeLinks(p.data.links, projectUrl(p)).map((l) => (
+                  <a href={l.href} {...external(l.href)} class="pf-link">{l.label}</a>
+                ))}
+              </span>
+            </div>
+          </article>
+        ))
+      }
+    </section>
+
+    <section class="flex flex-col gap-2">
+      <h2 class="text-sm font-medium text-dim">smaller ones/</h2>
+      <ul class="flex flex-col">
+        {
+          rows.map((r) => (
+            <li id={r.id} data-vim-stop tabindex="-1" style={`--p: ${r.colour}`} class="pf-row grid scroll-mt-8 grid-cols-[24px_minmax(0,1fr)] gap-x-4 border-t border-line py-4">
+              <div class="pt-0.5">
+                {r.project ? <Sprite src={r.project.data.sprite} size={24} alt="" /> : <img src="/favicon.svg" alt="" width="24" height="24" class="pixelated" />}
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <p class="flex flex-wrap items-baseline gap-x-3">
+                  <span class:list={["pf-title font-pixel text-base", r.rainbow && "pf-rainbow"]}>{r.title}</span>
+                  <span class="text-[12px] text-dim">
+                    {r.when}
+                    {r.project ? (
+                      <>
+                        {" · "}
+                        <StatusMark project={r.project} markClass="pf-mark" />
+                      </>
+                    ) : (
+                      <>
+                        {" · "}
+                        <span class="status">
+                          <span class="status-dot status-blink pf-mark" aria-hidden="true" />
+                          live
+                        </span>
+                      </>
+                    )}
+                  </span>
+                </p>
+                <p class="max-w-[680px] font-sans text-[15px] leading-relaxed text-fg-soft">{r.line}</p>
+                <p class="flex flex-wrap gap-x-6 gap-y-1 text-[12px]">
+                  <span class="text-dim">{r.stack.join(" · ")}</span>
+                  <span class="flex gap-4">
+                    {r.links.map((l) => (
+                      <a href={l.href} {...external(l.href)} class="pf-link">{l.label}</a>
+                    ))}
+                  </span>
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="text-sm font-medium text-dim">
+        skills/ <span class="note note-inline">and where to see each; the full list is in the <a href={LINKS.cv} {...external(LINKS.cv)} class="underline underline-offset-3 hover:text-accent">cv</a></span>
+      </h2>
+      <dl class="flex flex-col text-[13px]">
+        {
+          SKILLS.map((s) => (
+            <div class="grid gap-x-6 gap-y-1 border-t border-line py-2.5 sm:grid-cols-[minmax(0,1fr)_auto]">
+              <dt class="text-fg-soft">{s.skill}</dt>
+              <dd class="flex flex-wrap gap-x-4">
+                {s.where.map(place).map((w) => (
+                  <a href={`#${w.id}`} style={`--p: ${w.colour}`} class:list={["pf-link", w.rainbow && "pf-rainbow"]}>{w.title}</a>
+                ))}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="flex flex-col gap-3">
+      <h2 class="text-sm font-medium text-dim">languages/</h2>
+      <p class="text-[13px] text-fg-soft">{PORTFOLIO.languages}</p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Each project in its own colour (--p), like the rows on home. */
+  .pf-card {
+    background: color-mix(in oklab, var(--p) 6%, var(--color-surface));
+  }
+
+  .pf-title {
+    color: var(--p);
+  }
+
+  a.pf-title:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  :global(.pf-mark) {
+    color: var(--p);
+  }
+
+  .pf-points li {
+    position: relative;
+    padding-left: 1.4em;
+    color: color-mix(in oklab, var(--color-fg-soft) 85%, var(--color-dim));
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0.2em;
+      top: 0.68em;
+      width: 0.4em;
+      height: 0.4em;
+      background: var(--p);
+    }
+
+    & :global(a) {
+      color: var(--color-fg);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    & :global(a:hover) {
+      color: var(--p);
+    }
+  }
+
+  /* kasian.dev in the stripes of all project colours. */
+  .pf-rainbow {
+    background: var(--rainbow);
+    background-clip: text;
+    color: transparent;
+    text-decoration-color: var(--color-dim);
+  }
+
+  .pf-intro :global(a) {
+    color: var(--color-fg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .pf-intro :global(a:hover) {
+    color: var(--color-accent);
+  }
+
+  .pf-link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: var(--p, var(--color-accent));
+    }
+  }
+
+  .pf-card:focus-visible,
+  .pf-row:focus-visible {
+    outline-offset: 4px;
+  }
+
+  .pf-row:target,
+  .pf-card:target {
+    background: color-mix(in oklab, var(--p) 12%, var(--color-surface));
+  }
+</style>

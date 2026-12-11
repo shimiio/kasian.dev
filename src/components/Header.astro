@@ -1,11 +1,62 @@
 ---
 import { external, LINKS } from "../config";
+import { rainbow } from "../lib/portfolio";
+import { getProjects } from "../lib/projects";
+
+// Two views of one site: the timeline with the stories (home and project
+// pages) and the short version for someone hiring. The switch is on every
+// page, so either side can see that the other one exists.
+const path = Astro.url.pathname;
+const onPortfolio = path.startsWith("/portfolio");
+const onTimeline = path === "/" || path.startsWith("/projects/");
+// On /portfolio the way back to the timeline is in all its colours: an
+// invitation to the less formal side.
+const colours = onPortfolio ? rainbow((await getProjects()).map((p) => p.data.accent)) : undefined;
+const modes = [
+  { label: "timeline", href: "/", active: onTimeline, rainbow: onPortfolio },
+  { label: "portfolio", href: "/portfolio/", active: onPortfolio, rainbow: false },
+];
 ---
 
-<header class="flex flex-wrap items-center justify-between gap-4">
-  <a href="/" class="font-pixel text-lg hover:text-accent">kasian.dev</a>
-  <nav class="flex gap-6 text-sm">
-    <a href="/#projects" class="hover:text-accent">projects</a>
+<header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+  <a href="/" class="font-pixel text-lg hover:text-accent">
+    kasian.dev{onPortfolio && <span class="ml-0.5 font-mono text-[13px] font-normal text-dim">/portfolio</span>}
+  </a>
+  <nav class="flex items-center gap-5 text-sm">
+    <div class="mode-switch px-corners flex [--px:3px]" style={colours && `--rainbow: ${colours}`}>
+      {
+        modes.map((m) => (
+          <a href={m.href} aria-current={m.active ? "page" : undefined} class:list={["px-2.5 py-1", m.active && "is-active"]}>
+            {m.rainbow ? <span class="rainbow-text">{m.label}</span> : m.label}
+          </a>
+        ))
+      }
+    </div>
     {LINKS.cv && <a href={LINKS.cv} {...external(LINKS.cv)} class="text-dim hover:text-accent">cv.pdf</a>}
   </nav>
 </header>
+
+<style>
+  .mode-switch {
+    background: var(--color-surface);
+
+    & a {
+      color: var(--color-dim);
+
+      &:hover {
+        color: var(--color-fg);
+      }
+    }
+
+    & .rainbow-text {
+      background: var(--rainbow);
+      background-clip: text;
+      color: transparent;
+    }
+
+    & .is-active {
+      color: var(--color-fg);
+      background: color-mix(in oklab, var(--color-accent) 18%, var(--color-surface));
+    }
+  }
+</style>

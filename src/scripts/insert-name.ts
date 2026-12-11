@@ -16,6 +16,8 @@
  * were clicked (public/hat.js).
  */
 
+import { vimKey } from "./vim-key";
+
 const MAX = 40; // letters: enough for any name, not for an essay
 
 let mode: HTMLElement | null = null;
@@ -83,7 +85,8 @@ addEventListener("keydown", (e) => {
     return;
   }
 
-  if (!["i", "a", "A", "I"].includes(e.key)) return;
+  const key = vimKey(e); // any layout (see vim-key.ts)
+  if (!["i", "a", "A", "I"].includes(key)) return;
   if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
   if ((e.target as HTMLElement).closest("input, textarea, select, [contenteditable]")) return;
   if (document.querySelector("dialog[open]")) return;
@@ -91,7 +94,7 @@ addEventListener("keydown", (e) => {
   if (document.documentElement.classList.contains("booting")) return;
 
   e.preventDefault(); // or the "i" itself would be typed into the name
-  enter(el, e.key === "I");
+  enter(el, key === "I");
 });
 
 // No essays: past MAX letters, typing and pasting stop.

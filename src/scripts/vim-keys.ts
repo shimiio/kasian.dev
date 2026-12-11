@@ -11,6 +11,8 @@
  * shot open. The footer shows a hint on devices with a keyboard and mouse.
  */
 
+import { vimKey } from "./vim-key";
+
 const STOPS = "[data-vim-stop], .story > h2, .story .shot-frame";
 const G_MS = 500; // the two presses of gg
 
@@ -55,7 +57,7 @@ addEventListener("keydown", (e) => {
   if (target.closest("input, textarea, select, [contenteditable]")) return;
   if (document.querySelector("dialog[open]")) return;
 
-  const key = e.key;
+  const key = vimKey(e); // any layout (see vim-key.ts)
   if (key === "j") step(1);
   else if (key === "k") step(-1);
   else if (key === "G") jump(document.documentElement.scrollHeight);

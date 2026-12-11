@@ -86,12 +86,18 @@
 }
 
 /* Insert mode on the name (scripts/insert-name.ts): the block goes, the
-   text caret (a thin bar) in the page colour takes its place. */
+   text caret (a thin bar) in the page colour takes its place. A long word
+   typed there breaks onto the next line instead of running off the side. */
+[data-name] {
+  overflow-wrap: anywhere;
+}
+
 .name-insert {
   /* inline-block: an empty name still has a line for the caret */
   display: inline-block;
   min-width: 1px;
   min-height: 1lh;
+  max-width: 100%;
   outline: none;
   caret-color: var(--color-accent);
 

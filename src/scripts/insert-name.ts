@@ -27,6 +27,11 @@ const leave = () => {
   if (el) {
     el.removeAttribute("contenteditable");
     el.classList.remove("name-insert");
+    // Chrome keeps an emptied line alive with a placeholder <br>; out of
+    // insert mode it would be one more line and push the page down.
+    while (el.lastChild && (el.lastChild.nodeName === "BR" || !el.lastChild.textContent?.trim())) {
+      el.lastChild.remove();
+    }
   }
   mode?.remove();
   mode = null;

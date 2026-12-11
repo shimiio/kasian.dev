@@ -85,6 +85,29 @@
   animation: blink 1.1s steps(1) infinite;
 }
 
+/* Insert mode on the name (scripts/insert-name.ts): the block goes, the
+   text caret (a thin bar) in the page colour takes its place. */
+.name-insert {
+  outline: none;
+  caret-color: var(--color-accent);
+
+  & + .cursor {
+    display: none;
+  }
+}
+
+.insert-mode {
+  position: fixed;
+  left: 1rem;
+  bottom: 0.75rem;
+  z-index: 50;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-fg);
+  pointer-events: none;
+}
+
 /* ── Pixel mouse cursors (generated in src/lib/cursors.ts, set in
    BaseLayout). Arrow by default, I-beam over text, hand on links. */
 html {

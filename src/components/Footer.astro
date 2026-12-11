@@ -7,6 +7,8 @@ import Sprite from "./Sprite.astro";
 const projects = await getProjects();
 // Vim keys hint (see scripts/vim-keys.ts): h and n only mean something on a project page.
 const onProject = Astro.url.pathname.startsWith("/projects/");
+// The name can be edited vim-style on these (see scripts/insert-name.ts).
+const withName = ["/", "/portfolio", "/portfolio/"].includes(Astro.url.pathname);
 const ideas = await getCollection("ideas");
 
 const links = [
@@ -59,8 +61,8 @@ const links = [
       {links.map((l) => <a href={l.href} {...external(l.href)} class="hover:text-accent">{l.label}</a>)}
     </div>
     <span class="vim-hint" aria-hidden="true">
-      j/k move · enter open{onProject && " · n next · h back"}
+      j/k move · enter open{onProject && " · n next · h back"}{withName && " · i edit the name"}
     </span>
-    <span>{SITE.location}</span>
+    <a href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(SITE.location)}`} {...external("https://www.openstreetmap.org")} class="hover:text-accent">{SITE.location}</a>
   </div>
 </footer>

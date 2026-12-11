@@ -10,6 +10,8 @@ const onProject = Astro.url.pathname.startsWith("/projects/");
 // The name can be edited vim-style on these (see scripts/insert-name.ts).
 const withName = ["/", "/portfolio", "/portfolio/"].includes(Astro.url.pathname);
 const ideas = await getCollection("ideas");
+// "Vienna": a pin in Vienna, on a map of all of Europe.
+const MAP = "https://www.openstreetmap.org/?mlat=48.2083&mlon=16.3731#map=4/48.21/16.37";
 
 const links = [
   { label: "github", href: LINKS.github },
@@ -63,6 +65,6 @@ const links = [
     <span class="vim-hint" aria-hidden="true">
       j/k move · enter open{onProject && " · n next · h back"}{withName && " · i edit the name"}
     </span>
-    <a href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(SITE.location)}`} {...external("https://www.openstreetmap.org")} class="hover:text-accent">{SITE.location}</a>
+    <a href={MAP} {...external(MAP)} class="hover:text-accent">{SITE.location}</a>
   </div>
 </footer>

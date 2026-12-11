@@ -9,6 +9,11 @@
  * "-- INSERT --" shows at the bottom of the screen, like in vim. What was
  * typed stays until the page is loaded again. A keyboard-only toy: the
  * footer hint says it exists (on devices with a keyboard and mouse).
+ *
+ * The page scrolls up to the name first. Its height is held from then on,
+ * so the page below does not jump when the name gets shorter or is erased.
+ * Erase the first letter, and the New Year's hat on it falls off, as if it
+ * were clicked (public/hat.js).
  */
 
 const MAX = 40; // letters: enough for any name, not for an essay
@@ -28,11 +33,21 @@ const leave = () => {
   window.getSelection()?.removeAllRanges();
 };
 
+const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
 const enter = (el: HTMLElement, atStart: boolean) => {
+  // Hold the heading's height (in em, so it scales with the font).
+  const h1 = el.closest<HTMLElement>("h1");
+  if (h1 && !h1.style.minHeight) {
+    h1.style.minHeight = `${h1.offsetHeight / parseFloat(getComputedStyle(h1).fontSize)}em`;
+  }
+  el.dataset.first ??= el.textContent?.[0] ?? "";
+
   el.contentEditable = "plaintext-only";
   el.spellcheck = false; // no red squiggles under a name
   el.classList.add("name-insert");
   el.focus({ preventScroll: true });
+  el.scrollIntoView({ block: "center", behavior: lessMotion.matches ? "auto" : "smooth" });
   const range = document.createRange();
   range.selectNodeContents(el);
   range.collapse(atStart);
@@ -81,6 +96,14 @@ addEventListener("beforeinput", (e) => {
   const adding = e.data?.length ?? e.dataTransfer?.getData("text/plain").length ?? 1;
   const selected = window.getSelection()?.toString().length ?? 0;
   if ((el.textContent?.length ?? 0) - selected + adding > MAX) e.preventDefault();
+});
+
+// The first letter gone: the hat on it falls off (once; hat.js does the fall).
+addEventListener("input", (e) => {
+  const el = nameEl();
+  if (!el || e.target !== el || el.textContent?.startsWith(el.dataset.first ?? "")) return;
+  const hat = document.querySelector<HTMLElement>("[data-hat]");
+  if (hat && !hat.hidden && !hat.classList.contains("hat-falling")) hat.click();
 });
 
 // A page swap (ClientRouter) brings the name back; the mode line must go too.

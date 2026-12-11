@@ -88,6 +88,10 @@
 /* Insert mode on the name (scripts/insert-name.ts): the block goes, the
    text caret (a thin bar) in the page colour takes its place. */
 .name-insert {
+  /* inline-block: an empty name still has a line for the caret */
+  display: inline-block;
+  min-width: 1px;
+  min-height: 1lh;
   outline: none;
   caret-color: var(--color-accent);
 

@@ -1,11 +1,11 @@
 ---
-import { external, LINKS } from "../config";
 import { rainbow } from "../lib/portfolio";
 import { getProjects } from "../lib/projects";
 
 // Two views of one site: the timeline with the stories (home and project
 // pages) and the short version for someone hiring. The switch is on every
-// page, so either side can see that the other one exists.
+// page, so either side can see that the other one exists. The CV is on
+// /portfolio (and in the footer), not here.
 const path = Astro.url.pathname;
 const onPortfolio = path.startsWith("/portfolio");
 const onTimeline = path === "/" || path.startsWith("/projects/");
@@ -32,7 +32,6 @@ const modes = [
         ))
       }
     </div>
-    {LINKS.cv && <a href={LINKS.cv} {...external(LINKS.cv)} class="text-dim hover:text-accent">cv.pdf</a>}
   </nav>
 </header>
 

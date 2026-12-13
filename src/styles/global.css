@@ -177,8 +177,8 @@ html {
   /* The water (read by src/scripts/pixel-field.ts on every frame): */
   --tank-wall: 0.8; /* brightness right at the walls: 0 = dark, 1 = like outside */
   --tank-inner: 0.24; /* brightness in the middle of the window */
-  --tank-seep: 4; /* how far the water seeps in from the walls, in 8px cells */
-  --tank-soften: 4; /* how soft the walls are, in cells: 0 = a sharp edge */
+  --tank-seep: 5; /* how far the water seeps in from the walls, in cells (CELL in pixel-field.ts, 6px) */
+  --tank-soften: 5; /* how soft the walls are, in cells: 0 = a sharp edge */
 
   /* The window: */
   --tank-tint: 0%; /* dark fill inside; it has a hard edge, so 0 for soft walls */
@@ -190,7 +190,7 @@ html {
      left the text half on sharp pixels, half on blur. Here the water and
      the sharp strip stay within that margin, and the text is all on blur. */
   @media (max-width: 959.98px) {
-    --tank-seep: 2;
+    --tank-seep: 3;
     --tank-blur-edge: 24px;
   }
 }

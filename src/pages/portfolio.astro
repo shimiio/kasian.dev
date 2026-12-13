@@ -7,7 +7,7 @@ import Sprite from "../components/Sprite.astro";
 import StatusMark from "../components/StatusMark.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { external, LINKS, SITE } from "../config";
-import { inlineLinks, ORDER, PORTFOLIO, rainbow, SITE_ENTRY, SKILLS } from "../lib/portfolio";
+import { inlineLinks, ORDER, PORTFOLIO, rainbow, SITE_ENTRY, SKILLS, TECH_ICONS } from "../lib/portfolio";
 import { getProjects, type Project, projectAccent, projectUrl, projectWhen, SITE_ACCENT } from "../lib/projects";
 
 const rank = (id: string) => {
@@ -76,7 +76,12 @@ const contacts = [
       <h1 class="font-pixel text-[clamp(30px,8vw,52px)] leading-none font-bold">
         <span data-name title="press i to edit">Pavlo Kasian</span><span class="cursor text-accent" aria-hidden="true"></span>
       </h1>
-      <p class="text-lg text-fg">{PORTFOLIO.role}</p>
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-2 text-lg text-fg">
+        {PORTFOLIO.title}
+        <span class="flex gap-2">
+          {PORTFOLIO.stack.map((t) => <span style={`--t: ${t.colour}`} class="pf-tag px-corners px-2 py-0.5 text-[15px] [--px:3px]">{t.label}</span>)}
+        </span>
+      </p>
       <p class="pf-intro max-w-160 font-sans text-[17px] leading-relaxed text-fg-soft" set:html={inlineLinks(PORTFOLIO.intro)} />
       <p class="max-w-160 font-sans text-[15px] leading-relaxed text-muted">{PORTFOLIO.availability}</p>
       <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
@@ -175,10 +180,27 @@ const contacts = [
         {
           SKILLS.map((s) => (
             <div class="grid gap-x-6 gap-y-1 border-t border-line py-2.5 sm:grid-cols-[minmax(0,1fr)_auto]">
-              <dt class="text-fg-soft">{s.skill}</dt>
-              <dd class="flex flex-wrap gap-x-4">
+              <dt class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-fg-soft">
+                {s.skill.split(" · ").map((name, i, all) => (
+                  <>
+                    {/* Icons separate the names themselves: a dot only between two plain names. */}
+                    {i > 0 && (TECH_ICONS[name] || TECH_ICONS[all[i - 1]] ? <span class="w-1.5" /> : <span class="text-dim">·</span>)}
+                    {TECH_ICONS[name] ? (
+                      <span class="inline-flex items-center gap-1.5">
+                        <Sprite src={TECH_ICONS[name]} size={24} alt="" />
+                        {name}
+                      </span>
+                    ) : (
+                      name
+                    )}
+                  </>
+                ))}
+              </dt>
+              <dd class="flex flex-wrap items-center gap-x-4">
                 {s.where.map(place).map((w) => (
-                  <a href={`#${w.id}`} style={`--p: ${w.colour}`} class:list={["pf-link", w.rainbow && "pf-rainbow"]}>{w.title}</a>
+                  <a href={`#${w.id}`} style={`--p: ${w.colour}`} class="pf-where">
+                    <span class:list={[w.rainbow && "pf-rainbow"]}>{w.title}</span>
+                  </a>
                 ))}
               </dd>
             </div>
@@ -255,6 +277,22 @@ const contacts = [
 
   .pf-intro :global(a:hover) {
     color: var(--color-accent);
+  }
+
+  /* The stack next to the title: tags in the technology's own colour. */
+  .pf-tag {
+    color: var(--t);
+    background: color-mix(in oklab, var(--t) 16%, var(--color-surface));
+  }
+
+  /* Skills → projects, in the project's colour, so the eye links them. */
+  .pf-where {
+    color: var(--p);
+
+    &:hover span {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
 
   .pf-link {

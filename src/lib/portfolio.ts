@@ -7,6 +7,12 @@
 
 export const PORTFOLIO = {
   role: "Junior full-stack developer · .NET / React",
+  /** The same role on the page: the title, then the stack as coloured tags. */
+  title: "Junior full-stack developer",
+  stack: [
+    { label: ".NET", colour: "#b49cff" },
+    { label: "React", colour: "#61dafb" },
+  ],
   intro:
     "I like connecting things: a backend, a UI, a server, a chip on my desk. This is the short version. The long one, with the story and the thinking behind every project, is the [timeline](/).",
   availability:
@@ -26,6 +32,16 @@ export const SITE_ENTRY = {
   line: "This site. Astro, served from my own VPS behind Caddy; CI deploys over rsync with a locked-down key; a strict CSP. Built with Claude Code; the sprites, texts and design calls are mine.",
   stack: ["Astro", "TypeScript", "Tailwind CSS", "Caddy", "GitHub Actions"],
   links: { github: "https://github.com/shimiio/kasian.dev" },
+};
+
+/** Pixel icons for skills (12×12, public/tech). Drafts for now: a trial of
+ *  how a drawn set could look, one line only. Names without an icon stay text. */
+export const TECH_ICONS: Record<string, string> = {
+  "ASP.NET Core": "/tech/aspnet.png",
+  "Clean Architecture": "/tech/clean-architecture.png",
+  CQRS: "/tech/cqrs.png",
+  "EF Core": "/tech/ef-core.png",
+  PostgreSQL: "/tech/postgresql.png",
 };
 
 /** Skill → where it can be seen. Only skills with a project behind them; the

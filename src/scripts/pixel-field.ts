@@ -9,7 +9,7 @@
  */
 
 // ── Tuning ───────────────────────────────────────────────────────────────
-const CELL = 8; // size of one "pixel" in CSS px
+const CELL = 6; // size of one "pixel" in CSS px (was 8: finer reads calmer, less like a checkerboard)
 const FPS = 12; // low frame rate: cheap, and the motion reads as stepped
 const LEVELS = 4; // brightness steps between background and full tint
 const STRENGTH = 0.28; // max share of colour over the background (0..1): brightness (was 0.2)

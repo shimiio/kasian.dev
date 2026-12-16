@@ -52,7 +52,7 @@ const meta: { key: string; value: string; accent?: boolean; status?: boolean }[]
   ...(d.builtWith ? [{ key: "built with", value: d.builtWith }] : []),
 ];
 
-const links = (["live", "github", "readme"] as const)
+const links = (["live", "download", "github", "readme"] as const)
   .filter((k) => d.links[k])
   .map((k) => ({ label: k, href: d.links[k]! }));
 ---

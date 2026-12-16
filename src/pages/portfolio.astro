@@ -19,9 +19,10 @@ const major = projects.filter((p) => p.data.major);
 // kasian.dev has no colour of its own: it holds them all.
 const siteColours = rainbow(projects.map((p) => p.data.accent));
 
-const codeLinks = (links: { live?: string; github?: string }, story?: string) =>
+const codeLinks = (links: { live?: string; download?: string; github?: string }, story?: string) =>
   [
     links.live && { label: "live", href: links.live },
+    links.download && { label: "download", href: links.download },
     links.github && { label: "code", href: links.github },
     story && { label: "story →", href: story },
   ].filter((l): l is { label: string; href: string } => !!l);

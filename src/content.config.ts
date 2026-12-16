@@ -53,6 +53,8 @@ const projects = defineCollection({
       .object({
         github: z.string().optional(),
         live: z.string().optional(),
+        /** Releases page, for something you install rather than visit. */
+        download: z.string().optional(),
         readme: z.string().optional(),
       })
       .default({}),

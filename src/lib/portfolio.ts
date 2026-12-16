@@ -34,21 +34,34 @@ export const SITE_ENTRY = {
   links: { github: "https://github.com/shimiio/kasian.dev" },
 };
 
-/** Pixel icons for skills (12×12, public/tech). Drafts for now: a trial of
- *  how a drawn set could look, one line only. Names without an icon stay text. */
+/** Pixel icons for skills (12×12, public/sprites/skills; the .aseprite
+ *  sources are kept outside the repo). Only tools with a logo people know:
+ *  those are what the eye looks for. Ideas (CQRS, clean architecture, auth,
+ *  PTY…) have no shared image, so they stay text; an icon there would only
+ *  add noise. */
+const icon = (name: string) => `/sprites/skills/tech-${name}.png`;
 export const TECH_ICONS: Record<string, string> = {
-  "ASP.NET Core": "/tech/aspnet.png",
-  "Clean Architecture": "/tech/clean-architecture.png",
-  CQRS: "/tech/cqrs.png",
-  "EF Core": "/tech/ef-core.png",
-  PostgreSQL: "/tech/postgresql.png",
+  "ASP.NET Core": icon("dotnet"),
+  PostgreSQL: icon("psql"),
+  React: icon("react"),
+  TypeScript: icon("ts"),
+  "TanStack Query": icon("tanstack"),
+  Zustand: icon("zustand"),
+  Docker: icon("docker"),
+  "GitHub Actions": icon("github-actions"),
+  "Linux VPS": icon("linux"),
+  Caddy: icon("caddy"),
+  "UI design in Figma": icon("figma"),
+  Rust: icon("rust"),
+  ESP32: icon("esp32"),
+  "local LLMs (Ollama)": icon("ollama"),
 };
 
 /** Skill → where it can be seen. Only skills with a project behind them; the
  *  full list is in the CV. */
 export const SKILLS: { skill: string; where: string[] }[] = [
   { skill: "ASP.NET Core · Clean Architecture · CQRS · EF Core · PostgreSQL", where: ["pare"] },
-  { skill: "React · TypeScript · React Query · Zustand", where: ["pare", "weather"] },
+  { skill: "React · TypeScript · TanStack Query · Zustand", where: ["pare", "weather"] },
   { skill: "auth · security testing (OWASP Top 10)", where: ["pare"] },
   { skill: "Docker · GitHub Actions · Linux VPS · Caddy", where: ["pare", "site"] },
   { skill: "UI design in Figma", where: ["pare"] },

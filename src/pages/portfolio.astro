@@ -181,10 +181,10 @@ const contacts = [
           SKILLS.map((s) => (
             <div class="grid gap-x-6 gap-y-1 border-t border-line py-2.5 sm:grid-cols-[minmax(0,1fr)_auto]">
               <dt class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-fg-soft">
-                {s.skill.split(" · ").map((name, i, all) => (
+                {s.skill.split(" · ").map((name, i) => (
                   <>
-                    {/* Icons separate the names themselves: a dot only between two plain names. */}
-                    {i > 0 && (TECH_ICONS[name] || TECH_ICONS[all[i - 1]] ? <span class="w-1.5" /> : <span class="text-dim">·</span>)}
+                    {/* An icon opens its name and so separates it; a plain name needs the dot. */}
+                    {i > 0 && (TECH_ICONS[name] ? <span class="w-1.5" /> : <span class="text-dim">·</span>)}
                     {TECH_ICONS[name] ? (
                       <span class="inline-flex items-center gap-1.5">
                         <Sprite src={TECH_ICONS[name]} size={24} alt="" />

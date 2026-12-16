@@ -1,7 +1,7 @@
 /**
- * /portfolio: the short version for someone hiring. The rest of the site has
- * no job title on purpose; this page has one, the same as the CV, because
- * people come here from the CV. Project facts live with the projects
+ * /portfolio: the short version for someone hiring. Home names only the stack
+ * (".NET developer"); this page has the full title, the same as the CV,
+ * because people come here from the CV. Project facts live with the projects
  * (`portfolio` in their frontmatter); what is only about this page is here.
  */
 
@@ -14,7 +14,7 @@ export const PORTFOLIO = {
     { label: "React", colour: "#61dafb" },
   ],
   intro:
-    "I like connecting things: a backend, a UI, a server, a chip on my desk. This is the short version. The long one, with the story and the thinking behind every project, is the [timeline](/).",
+    "I build web apps end to end: ASP.NET Core APIs, React front ends, and the server they run on. The stories behind each project live on the [timeline](/).",
   availability:
     "Looking for an on-site junior full-stack or .NET role in Vienna. Full access to the Austrian labour market, no visa needed. English B2 · German B1 (ÖIF certified).",
 };

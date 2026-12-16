@@ -6,8 +6,8 @@ category: tool
 status: in use
 statusLabel: daily driver
 stack: [Rust, winit]
-platform: Windows (Linux, macOS in preview)
-builtWith: Claude Code
+platform: Windows, Linux, macOS in preview
+builtWith: Claude Code, from my own plan
 started: 2026-09
 finished: 2026-11
 major: true
@@ -20,7 +20,7 @@ portfolio:
     - "Shell sessions over a PTY, ANSI/VT parsing, its own text-grid rendering (winit, softbuffer)"
     - "Projects reopen a saved set of tabs with their folders and startup commands"
     - "One ~6 MB executable, MIT/Apache-2.0; Windows, Linux, macOS in preview"
-    - "Built with Claude Code, following my own plan"
+    - "Directed Claude Code through ~100 issues I wrote as a step-by-step build plan"
 links:
   github: https://github.com/shimiio/kel-terminal
   download: https://github.com/shimiio/kel-terminal/releases
@@ -52,7 +52,11 @@ For about a month, on and off, I worked on it alone, mostly figuring things out:
 
 Drawing the actual output was where I got stuck. Rendering was harder than I expected, and somewhere around there I saw how big the whole job was. I got scared I'd spend forever on something that mattered only to me.
 
-**So I brought in Claude Code, and we wrote the terminal together.** At first I tried to understand every line. The further we got, the harder that became, and in the end the agent wrote almost all of the code. Rendering is still mostly a black box to me.
+**So I brought in Claude Code, and we wrote the terminal together.**
+
+I didn't just say "build me a terminal". I wrote about 100 issues as a step-by-step plan, each one scoped so the agent did exactly that step and nothing more.
+
+At first I tried to understand every line. The further we got, the harder that became, and in the end the agent wrote almost all of the code. Rendering is still mostly a black box to me.
 
 I'm fine with that. I wanted a better tool for myself, and now I have one. On my own it would have taken months, and I'd have burned out before it worked like this.
 

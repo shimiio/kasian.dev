@@ -1,18 +1,19 @@
 ---
 title: esp32 sensor net
 tagline: Three little chips, one laptop, and an LLM that reads the numbers.
-blurb: Two sensor chips talk to a main ESP32, which streams over Wi-Fi to a Python server, with an LLM reading the data.
+blurb: "I wanted to see the OSI layers for real: two chips talk at layer 2, by MAC address alone, and a hub carries it all the way up to HTTP."
 category: experiment
 status: archived
 statusLabel: prototype
 stack: [ESP32, Arduino, Python, Ollama]
+builtWith: by hand
 started: 2026-05
 finished: 2026-05
 sprite: /sprites/esp32.png
 spriteNote: "a DHT22, the sensor that reads temperature and humidity"
 accent: "#3fe0c5" # the blue-cyan of its little OLED screen
 portfolio:
-  line: "Three ESP32 boards talk over ESP-NOW; a Python server collects the data, and a local LLM (Ollama) reads it."
+  line: "Two DHT22 sensor nodes send readings over ESP-NOW to an ESP32 hub with an OLED display; the hub forwards them over Wi-Fi to a Python server that stores them in SQLite. A local LLM (Ollama) checks the data every 5 minutes and answers questions about it."
 links:
     github: https://github.com/shimiio/esp32-iot-network
 ---
@@ -25,7 +26,9 @@ links:
 
 **What I don't love about programming is how abstract all of it is.** I wanted to see real hardware working together with those abstractions. Hardware wasn't completely new to me: in college we once built something like a traffic light on a simple chip. A tiny experience, but it was a start.
 
-Back then I was also deep into cybersecurity, so I wanted a device that lives on a network. So the plan was: three chips, two sensors, an OLED screen, my laptop, and a local LLM hooked up to the physical side.
+Back then I was also deep into cybersecurity, so I wanted a device that lives on a network. The wish itself was older: back when I learned the OSI model, I badly wanted to see those layers working for real.
+
+So the plan was: three chips, two sensors, an OLED screen, my laptop, and a local LLM hooked up to the physical side.
 
 <Shot
   src="/media/esp32-sensor-net/three-chips.webp"

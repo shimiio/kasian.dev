@@ -7,7 +7,7 @@ import Sprite from "../components/Sprite.astro";
 import StatusMark from "../components/StatusMark.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { external, LINKS, SITE } from "../config";
-import { inlineLinks, ORDER, PORTFOLIO, rainbow, SITE_ENTRY, SKILLS, TECH_ICONS } from "../lib/portfolio";
+import { inlineLinks, ORDER, PORTFOLIO, rainbow, rainbowColours, SITE_ENTRY, SKILLS, TECH_ICONS } from "../lib/portfolio";
 import { getProjects, type Project, projectAccent, projectUrl, projectWhen, SITE_ACCENT } from "../lib/projects";
 
 const rank = (id: string) => {
@@ -18,6 +18,7 @@ const projects = (await getProjects()).sort((a, b) => rank(a.id) - rank(b.id));
 const major = projects.filter((p) => p.data.major);
 // kasian.dev has no colour of its own: it holds them all.
 const siteColours = rainbow(projects.map((p) => p.data.accent));
+const siteColourCount = rainbowColours(projects.map((p) => p.data.accent)).length;
 
 const codeLinks = (links: { live?: string; download?: string; github?: string }, story?: string) =>
   [
@@ -72,7 +73,7 @@ const contacts = [
 ---
 
 <BaseLayout title="portfolio" description={`${SITE.name}: ${PORTFOLIO.role}, near Vienna. Projects, what I did in each, and where to see it.`} ogImage="/og/portfolio.png">
-  <div class="flex flex-col gap-16" style={`--rainbow: ${siteColours}`}>
+  <div class="flex flex-col gap-16" style={`--rainbow: ${siteColours}; --rainbow-n: ${siteColourCount}`}>
     <section class="flex flex-col gap-5">
       <h1 class="font-pixel text-[clamp(30px,8vw,52px)] leading-none font-bold">
         <span data-name title="press i to edit">Pavlo Kasian</span><span class="cursor text-accent" aria-hidden="true"></span>
@@ -84,7 +85,10 @@ const contacts = [
         </span>
       </p>
       <p class="pf-intro max-w-160 font-sans text-[17px] leading-relaxed text-fg-soft" set:html={inlineLinks(PORTFOLIO.intro)} />
-      <p class="max-w-160 font-sans text-[15px] leading-relaxed text-muted">{PORTFOLIO.availability}</p>
+      <div class="flex flex-col gap-1.5">
+        <p class="pf-open text-sm"><span class="status"><span class="status-dot status-blink" aria-hidden="true" />open to work</span></p>
+        <p class="max-w-160 font-sans text-[15px] leading-relaxed text-muted">{PORTFOLIO.availability}</p>
+      </div>
       <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
         {contacts.map((l) => <a href={l.href} {...external(l.href)} class="underline underline-offset-3 hover:text-accent">{l.label}</a>)}
       </div>
@@ -150,7 +154,7 @@ const contacts = [
                       <>
                         {" · "}
                         <span class="status">
-                          <span class="status-dot status-blink pf-mark" aria-hidden="true" />
+                          <span class="status-dot status-blink pf-rainbow-dot" aria-hidden="true" />
                           live
                         </span>
                       </>
@@ -209,11 +213,6 @@ const contacts = [
         }
       </dl>
     </section>
-
-    <section class="flex flex-col gap-3">
-      <h2 class="text-sm font-medium text-dim">languages/</h2>
-      <p class="text-[13px] text-fg-soft">{PORTFOLIO.languages}</p>
-    </section>
   </div>
 </BaseLayout>
 
@@ -268,6 +267,32 @@ const contacts = [
     background-clip: text;
     color: transparent;
     text-decoration-color: var(--color-dim);
+  }
+
+  /* This site's "live" light: one project colour per blink, round and round. */
+  .pf-rainbow-dot::before {
+    background: var(--rainbow);
+    background-size: calc(var(--rainbow-n) * 100%) 100%;
+    animation:
+      status-blink 1.6s steps(1) infinite,
+      pf-rainbow-cycle calc(var(--rainbow-n) * 1.6s) steps(var(--rainbow-n), jump-none) infinite;
+  }
+
+  @keyframes pf-rainbow-cycle {
+    to {
+      background-position-x: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pf-rainbow-dot::before {
+      animation: none;
+    }
+  }
+
+  /* Looking for work: a green "online" light, before the details. */
+  .pf-open {
+    color: #4fd17a;
   }
 
   .pf-intro :global(a) {

@@ -16,8 +16,7 @@ export const PORTFOLIO = {
   intro:
     "I like connecting things: a backend, a UI, a server, a chip on my desk. This is the short version. The long one, with the story and the thinking behind every project, is the [timeline](/).",
   availability:
-    "Looking for an on-site junior full-stack or .NET role in Vienna. Full access to the Austrian labour market, no visa needed.",
-  languages: "English (upper-intermediate) · German B1, ÖIF certified · Ukrainian, Russian (native)",
+    "Looking for an on-site junior full-stack or .NET role in Vienna. Full access to the Austrian labour market, no visa needed. English B2 · German B1 (ÖIF certified).",
 };
 
 /** Order on the page: the CV's order, not the timeline's. "site" is this

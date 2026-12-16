@@ -13,6 +13,21 @@
     "id": "page-reader",
     "title": "a browser extension that reads a page for me",
     "note": "a summary with the key parts highlighted, because walls of text freak me out"
+  },
+  {
+    "id": "personal-task-hub",
+    "title": "a personal task hub",
+    "note": "my system right now is todoist + obsidian held together with duct tape, so why not move it into my own app. vertical slice architecture, and above all: no overengineering"
+  },
+  {
+    "id": "news-digest",
+    "title": "a news digest that does the boring part for me",
+    "note": "i want to keep up with IT and the world, but scrolling news is boring. AI collects and summarizes it; practice with deep AI integration and data. in python"
+  },
+  {
+    "id": "job-search-tracker",
+    "title": "a job search tracker",
+    "note": "application statuses in one place instead of a spreadsheet or obsidian notes, so it's easy to see where everything stands. maybe later: pulling fresh openings from a job API"
   }
 ]
 
